@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpeakX — Roz Thodi English (Duolingo-Style Learning)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito (Duolingo-like friendly font) & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eefaf0',
+                            100: '#d7f4dc',
+                            500: '#58cc02',
+                            600: '#46a302',
+                            700: '#266d55',
+                            dark: '#1d5b45',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f7f9f7; color: #2b332e; -webkit-tap-highlight-color: transparent; }
+        /* Duolingo-style 3D tactile buttons */
+        .btn-3d {
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+        }
+        .btn-3d-green {
+            background-color: #58cc02;
+            color: #ffffff;
+            box-shadow: 0 4px 0 #46a302;
+        }
+        .btn-3d-green:hover:not(:disabled) { background-color: #61dc05; }
+        .btn-3d-green:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #46a302; }
+
+        .btn-3d-emerald {
+            background-color: #266d55;
+            color: #ffffff;
+            box-shadow: 0 4px 0 #184938;
+        }
+        .btn-3d-emerald:hover:not(:disabled) { background-color: #2d7e63; }
+        .btn-3d-emerald:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #184938; }
+
+        .btn-3d-white {
+            background-color: #ffffff;
+            color: #3c4740;
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 3px 0 #e5e7eb;
+        }
+        .btn-3d-white:hover:not(:disabled) { background-color: #f9fafb; border-color: #d1d5db; }
+        .btn-3d-white:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #d1d5db; }
+
+        .btn-3d-gold {
+            background-color: #ffc800;
+            color: #5c4300;
+            box-shadow: 0 4px 0 #e0a800;
+        }
+        .btn-3d-gold:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #e0a800; }
+
+        /* Path Node Pulse */
+        @keyframes nodePulse {
+            0%, 100% { box-shadow: 0 6px 0 #46a302, 0 0 0 0 rgba(88, 204, 2, 0.45); }
+            50% { box-shadow: 0 6px 0 #46a302, 0 0 0 12px rgba(88, 204, 2, 0); }
+        }
+        .node-active { animation: nodePulse 2s infinite; }
+
+        .path-node {
+            transition: transform 0.12s ease;
+        }
+        .path-node:active { transform: translateY(4px); }
+
+        .view-section { display: none; animation: fadeIn 0.22s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Hide scrollbars on horizontal strips */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 z-30 p-4">
+        <div class="flex items-center gap-3 px-2 py-2 mb-6 cursor-pointer" onclick="navigate('learn')">
+            <div class="w-11 h-11 rounded-2xl bg-brand-500 text-white flex items-center justify-center font-display font-black text-xl shadow-[0_4px_0_#46a302]">
+                SX
+            </div>
+            <div>
+                <h1 class="font-display font-black text-xl leading-none text-slate-900">SpeakX</h1>
+                <p class="text-[11px] font-bold text-brand-700 tracking-wide mt-0.5">ROZ THODI ENGLISH</p>
+            </div>
+        </div>
+
+        <nav class="space-y-1.5 flex-1" id="desktop-nav">
+            <button data-nav="learn" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">🗺️</span> Learn Path
+            </button>
+            <button data-nav="vocabulary" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">📚</span> Vocabulary (210)
+            </button>
+            <button data-nav="grammar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">🧩</span> Easy Grammar
+            </button>
+            <button data-nav="reading" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">📖</span> Reading Story
+            </button>
+            <button data-nav="books" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">📕</span> Books &amp; Novels
+            </button>
+            <button data-nav="listening" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">🎧</span> Listening
+            </button>
+            <button data-nav="speaking" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">🎙️</span> Speaking Mic
+            </button>
+            <button data-nav="conversation" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all">
+                <span class="text-xl w-7 text-center">💬</span> Chat with Alex
+            </button>
+            <button data-nav="revision" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all justify-between">
+                <span class="flex items-center gap-3"><span class="text-xl w-7 text-center">🔁</span> Revision</span>
+                <span id="sidebar-rev-count" class="px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-extrabold">0</span>
+            </button>
+        </nav>
+
+        <!-- Sound & Database Footer -->
+        <div class="pt-4 border-t border-slate-100 space-y-2">
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-colors">
+                <span>🔊 Sound Effects</span>
+                <span id="sound-state" class="text-brand-700">ON</span>
+            </button>
+            <button onclick="openBackupModal()" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors justify-center">
+                💾 Database &amp; Backup
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 md:ml-64 flex flex-col min-h-screen pb-20 md:pb-8">
+        <!-- Sticky Top Gamification Bar -->
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-6 py-2.5">
+            <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+                <!-- Mobile Brand -->
+                <div class="flex md:hidden items-center gap-2" onclick="navigate('learn')">
+                    <div class="w-8 h-8 rounded-xl bg-brand-500 text-white flex items-center justify-center font-display font-black text-sm shadow-[0_3px_0_#46a302]">SX</div>
+                    <span class="font-display font-black text-base text-slate-900">SpeakX</span>
+                </div>
+
+                <!-- Gamification Stats -->
+                <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+                    <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-100" title="Daily Streak">
+                        <span class="text-base sm:text-lg">🔥</span>
+                        <span id="stat-streak" class="font-display font-extrabold text-sm text-orange-600">0</span>
+                    </div>
+                    <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-100" title="Gems">
+                        <span class="text-base sm:text-lg">💎</span>
+                        <span id="stat-gems" class="font-display font-extrabold text-sm text-sky-600">50</span>
+                    </div>
+                    <button onclick="openHeartRefillModal()" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100 hover:bg-rose-100 transition-colors" title="Hearts (Click to refill)">
+                        <span class="text-base sm:text-lg">❤️</span>
+                        <span id="stat-hearts" class="font-display font-extrabold text-sm text-rose-600">5</span>
+                    </button>
+                    <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-100" title="Total XP">
+                        <span class="text-base sm:text-lg">⭐</span>
+                        <span id="stat-xp" class="font-display font-extrabold text-sm text-amber-600">0</span>
+                    </div>
+                    <button onclick="openBackupModal()" class="md:hidden p-1.5 rounded-xl bg-slate-100 text-slate-700" title="Backup">💾</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Sections Container -->
+        <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 flex-1">
+
+            <!-- 1. LEARN PATH (HOME) -->
+            <section id="view-learn" class="view-section active">
+                <!-- Daily Goal Card -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Aaj ka Daily XP Goal</span>
+                            <span class="text-sm font-display font-extrabold text-brand-700"><span id="daily-xp-text">0</span> / <span id="daily-xp-goal">50</span> XP</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="daily-xp-bar" class="h-full bg-brand-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5">Har lesson aur practice se XP badhega aur streak safe rahega!</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="navigate('vocabulary')" class="btn-3d btn-3d-green px-4 py-2.5 rounded-2xl font-display font-extrabold text-sm">
+                            Start Daily 6 →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Duolingo-Style Unit Banner -->
+                <div class="bg-brand-700 text-white rounded-3xl p-5 mb-5 flex items-center justify-between shadow-sm">
+                    <div>
+                        <p class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-200">30-DAY ENGLISH MASTERY</p>
+                        <h2 class="font-display font-black text-2xl mt-0.5">1 Mahine Mein Fluent English</h2>
+                        <p class="text-xs text-emerald-100 mt-1">180 daily words, grammar, reading, novels, listening, speaking &amp; chat.</p>
+                    </div>
+                    <div class="hidden sm:flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 text-3xl">🏆</div>
+                </div>
+
+                <!-- 30-Day Roadmap Progress Card -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-slate-200 mb-7">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">30-Day Challenge Progress</span>
+                        <span id="challenge-day-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-brand-700 text-xs font-extrabold">Day 1 / 30</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-2">
+                        <div id="challenge-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-600 rounded-full transition-all duration-500" style="width: 3%"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center mt-3">
+                        <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-400">WORDS</p>
+                            <p class="font-display font-black text-sm text-slate-900">210</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-400">STORIES</p>
+                            <p class="font-display font-black text-sm text-slate-900">7+</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[10px] font-bold text-slate-400">TARGET</p>
+                            <p class="font-display font-black text-sm text-brand-700">30 Days</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Path Nodes -->
+                <div id="learning-path" class="grid gap-3 mb-6"></div>
+            </section>
+
+            <!-- 3. EASY GRAMMAR -->
+            <section id="view-grammar" class="view-section">
+                <div class="mb-5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Easy Grammar</p>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">Aasaan Grammar Practice</h2>
+                    <p class="text-sm text-slate-500">Chhote quizzes aur word builder se bina rukaawat English sentence banana seekhein.</p>
+                </div>
+
+                <!-- Exercise 1: MCQ -->
+                <div class="bg-white rounded-3xl p-5 border-2 border-slate-200 mb-5">
+                    <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-100 text-brand-700 text-[11px] font-extrabold mb-2">QUIZ 1 · MCQ</span>
+                    <p class="font-bold text-slate-900 mb-3">“Main khush hoon” ka sahi English sentence kaunsa hai?</p>
+                    <div id="grammar-mcq-options" class="grid gap-2.5"></div>
+                    <p id="grammar-mcq-feedback" class="text-sm font-bold mt-3 min-h-[20px]"></p>
+                </div>
+
+                <!-- Exercise 2: Duolingo-Style Tap the Words -->
+                <div class="bg-white rounded-3xl p-5 border-2 border-slate-200 mb-5">
+                    <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold mb-2">QUIZ 2 · TAP TO BUILD</span>
+                    <p class="font-bold text-slate-900 mb-1">Translate karein: <span class="text-brand-700">“Main English seekh raha hoon.”</span></p>
+                    <p class="text-xs text-slate-500 mb-3">Neeche words par tap karke sahi sentence banayein:</p>
+
+                    <div id="builder-answer" class="min-h-[54px] p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-wrap gap-2 mb-4"></div>
+                    <div id="builder-bank" class="flex flex-wrap gap-2 mb-4"></div>
+
+                    <div class="flex gap-2.5">
+                        <button onclick="checkSentenceBuilder()" class="btn-3d btn-3d-green px-5 py-2.5 rounded-2xl font-display font-extrabold text-sm">Check Answer</button>
+                        <button onclick="resetSentenceBuilder()" class="btn-3d btn-3d-white px-4 py-2.5 rounded-2xl font-bold text-sm">Reset</button>
+                    </div>
+                    <p id="builder-feedback" class="text-sm font-bold mt-3 min-h-[20px]"></p>
+                </div>
+            </section>
+
+            <!-- 4. READING ("A New Morning") -->
+            <section id="view-reading" class="view-section">
+                <div class="mb-5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Reading · 2 min story</p>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">A New Morning</h2>
+                    <p class="text-sm text-slate-500">Pehle English mein padhein, zaroorat ho to Hinglish meaning toggle karein.</p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200 mb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <button onclick="speak('Every morning, Riya wakes up at seven o\'clock. She makes a cup of tea and opens her window. The fresh air makes her feel happy. Today, she will practice English for ten minutes.')" class="btn-3d btn-3d-emerald px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                            🔊 Poori Kahani Sunein
+                        </button>
+                        <button id="toggle-trans-btn" onclick="toggleStoryTranslation()" class="btn-3d btn-3d-white px-3.5 py-2 rounded-xl text-xs font-extrabold">
+                            Hide Hinglish Meaning
+                        </button>
+                    </div>
+
+                    <div id="story-lines" class="space-y-4">
+                        <div>
+                            <p class="text-base sm:text-lg font-bold text-slate-900">Every morning, Riya wakes up at seven o’clock.</p>
+                            <p class="story-trans text-sm text-slate-500 mt-0.5">Har subah, Riya saat baje uthti hai.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reading Quiz -->
+                <div class="bg-white rounded-3xl p-5 border-2 border-slate-200">
+                    <span class="inline-block px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[11px] font-extrabold mb-2">SAMJH AAYA?</span>
+                    <p class="font-bold text-slate-900 mb-3">Riya kitne baje uthti hai?</p>
+                    <div id="reading-options" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                    <p id="reading-feedback" class="text-sm font-bold mt-3 min-h-[20px]"></p>
+                </div>
+            </section>
+
+            <!-- 2. VOCABULARY (210 WORDS - DAILY + PROFESSIONAL) -->
+            <section id="view-vocabulary" class="view-section">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Word Bank · 210 Words (Basic to Professional)</p>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">Useful &amp; Professional Words</h2>
+                        <p class="text-sm text-slate-500">Daily basic words ke saath ab office, interview aur advanced level words bhi!</p>
+                    </div>
+                    <!-- Toggle Daily 6 / All 210 -->
+                    <div class="inline-flex bg-slate-200/80 p-1 rounded-2xl self-start">
+                        <button id="vocab-tab-daily" onclick="setVocabMode('daily')" class="px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm">Daily 6</button>
+                        <button id="vocab-tab-all" onclick="setVocabMode('all')" class="px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all text-slate-600">All 210 Words</button>
+                    </div>
+                </div>
+                <div id="vocabulary-list" class="grid gap-3"></div>
+            </section>
+
+            <!-- 4B. BOOKS & NOVELS READER -->
+            <section id="view-books" class="view-section">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Interactive Reader</p>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">Books &amp; Novels</h2>
+                        <p class="text-sm text-slate-500">Kisi bhi English word par tap karke Hindi meaning dekhein, sunein aur save karein.</p>
+                    </div>
+                    <div class="inline-flex bg-slate-200/80 p-1 rounded-2xl self-start">
+                        <button id="books-tab-library" onclick="setBooksTab('library')" class="px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm">Library</button>
+                        <button id="books-tab-custom" onclick="setBooksTab('custom')" class="px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all text-slate-600">+ Add Custom Book</button>
+                    </div>
+                </div>
+
+                <!-- Library View -->
+                <div id="books-library-panel">
+                    <!-- Story of the Day Banner (Auto-rotates daily) -->
+                    <div id="story-of-day-banner" class="bg-gradient-to-r from-brand-700 to-emerald-600 text-white rounded-3xl p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-white/20 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">🌟 Story of the Day · Auto-Rotates Daily</span>
+                            <h3 id="sotd-title" class="font-display font-black text-xl sm:text-2xl">The Smart Traveller</h3>
+                            <p id="sotd-meta" class="text-xs text-emerald-100 mt-0.5">Day 1 of 7 · Read &amp; earn +20 XP</p>
+                        </div>
+                        <button id="sotd-read-btn" onclick="openStoryOfTheDay()" class="btn-3d btn-3d-gold px-5 py-2.5 rounded-2xl text-sm font-display font-extrabold shrink-0 self-start sm:self-auto">
+                            Read Today's Story →
+                        </button>
+                    </div>
+
+                    <!-- Starter & Custom Books List -->
+                    <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-5"></div>
+
+                    <!-- Active Book Reader Card -->
+                    <div id="book-reader-card" class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span id="reader-book-badge" class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-100 text-brand-700 text-[10px] font-extrabold uppercase">Starter Story</span>
+                                    <span id="reader-complete-badge" class="hidden inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">✓ Completed</span>
+                                </div>
+                                <h3 id="reader-book-title" class="font-display font-black text-xl sm:text-2xl text-slate-900">The Smart Traveller</h3>
+                            </div>
+                            <button id="reader-toggle-trans" onclick="toggleBookTranslation()" class="btn-3d btn-3d-white px-3.5 py-2 rounded-xl text-xs font-extrabold self-start sm:self-auto">
+                                Hide Hinglish
+                            </button>
+                        </div>
+
+                        <!-- Audio Read-Aloud Controls -->
+                        <div class="flex flex-wrap items-center gap-2 mb-5">
+                            <button onclick="readBookAloud(0.95)" class="btn-3d btn-3d-emerald px-3.5 py-2 rounded-xl text-xs font-extrabold">🔊 Play Normal</button>
+                            <button onclick="readBookAloud(0.75)" class="btn-3d btn-3d-white px-3.5 py-2 rounded-xl text-xs font-extrabold">🐢 Play Slow (0.75x)</button>
+                            <button onclick="stopBookAudio()" class="btn-3d btn-3d-white px-3.5 py-2 rounded-xl text-xs font-extrabold text-rose-600">⏹ Stop</button>
+                            <span class="text-[11px] font-bold text-slate-400 ml-auto">Tip: Word par click karein!</span>
+                        </div>
+
+                        <!-- Paragraphs Container -->
+                        <div id="reader-paragraphs" class="space-y-5 leading-relaxed"></div>
+
+                        <!-- Mark Chapter Complete Footer -->
+                        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="text-xs font-bold text-slate-500">Is chapter ko poora padh liya? XP aur streak claim karein!</p>
+                            <button id="mark-chapter-complete-btn" onclick="markActiveChapterComplete()" class="btn-3d btn-3d-green px-5 py-2.5 rounded-2xl text-sm font-display font-extrabold shrink-0">
+                                ✓ Mark Chapter Complete (+20 XP)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Custom Book Panel -->
+                <div id="books-custom-panel" class="hidden bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200">
+                    <h3 class="font-display font-black text-xl text-slate-900 mb-1">Apni Book ya Novel ka Text Paste Karein</h3>
+                    <p class="text-xs text-slate-500 mb-4">Kisi bhi English chapter ya paragraph ko paste karke usko interactive click-to-translate reader mein padhein.</p>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-xs font-extrabold text-slate-600 block mb-1">Book / Chapter Title</label>
+                            <input id="custom-book-title" type="text" placeholder="e.g., Atomic Habits - Chapter 1" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="text-xs font-extrabold text-slate-600 block mb-1">English Paragraphs (Har paragraph ke beech Enter dabayein)</label>
+                            <textarea id="custom-book-text" rows="5" placeholder="Paste your English text here..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-sm focus:outline-none focus:border-brand-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="text-xs font-extrabold text-slate-600 block mb-1">Optional Hinglish Meaning (Apne notes ke liye)</label>
+                            <textarea id="custom-book-hinglish" rows="2" placeholder="Optional Hindi/Hinglish translation..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-sm focus:outline-none focus:border-brand-500"></textarea>
+                        </div>
+                        <button onclick="saveCustomBook()" class="btn-3d btn-3d-green px-6 py-2.5 rounded-2xl font-display font-extrabold text-sm">Save &amp; Start Reading →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. LISTENING -->
+            <section id="view-listening" class="view-section">
+                <div class="mb-5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Listening Practice</p>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">Sunkar Samajhein</h2>
+                    <p class="text-sm text-slate-500">Audio play karein aur sahi jawab chunein.</p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="listening-tag" class="px-2.5 py-1 rounded-lg bg-yellow-100 text-yellow-800 text-[11px] font-extrabold uppercase">AT THE COFFEE SHOP</span>
+                        <span id="listening-counter" class="text-xs font-bold text-slate-400">1 / 3</span>
+                    </div>
+
+                    <button onclick="playCurrentListening()" class="w-full btn-3d btn-3d-emerald p-4 rounded-2xl flex items-center gap-4 text-left mb-3">
+                        <span class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl shrink-0">▶️</span>
+                        <div>
+                            <p class="font-display font-extrabold text-base">Play Audio</p>
+                            <p class="text-xs text-emerald-100">Dhyan se suniye (Normal Speed)</p>
+                        </div>
+                    </button>
+                    <button onclick="playCurrentListening(0.68)" class="btn-3d btn-3d-white px-4 py-2 rounded-xl text-xs font-bold mb-5">🐢 Slow Speed (0.7x)</button>
+
+                    <p id="listening-question" class="font-bold text-slate-900 mb-3">Speaker ko kya chahiye?</p>
+                    <div id="listening-options" class="grid gap-2.5"></div>
+                    <p id="listening-feedback" class="text-sm font-bold mt-3 min-h-[20px]"></p>
+                    <button id="listening-next-btn" onclick="nextListening()" class="hidden mt-3 btn-3d btn-3d-green px-5 py-2.5 rounded-2xl text-sm font-display font-extrabold">Agla Audio →</button>
+                </div>
+            </section>
+
+            <!-- 6. SPEAKING (MIC) -->
+            <section id="view-speaking" class="view-section">
+                <div class="mb-5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Speaking Mic</p>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">Bolkar Practice Karein</h2>
+                    <p class="text-sm text-slate-500">Perfect accent zaroori nahi, koshish karna zaroori hai.</p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200">
+                    <label class="text-xs font-bold text-slate-500 block mb-1.5">Practice Sentence chunein:</label>
+                    <select id="speaking-select" onchange="updateSpeakingPrompt()" class="w-full p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 text-sm font-bold text-slate-800 mb-4 focus:outline-none focus:border-brand-500">
+                        <option value="Hello, my name is. I am learning English.">Hello, my name is ___. I am learning English.</option>
+                        <option value="I would like a cup of tea, please.">I would like a cup of tea, please.</option>
+                        <option value="Can you help me, please?">Can you help me, please?</option>
+                        <option value="I practice English every day.">I practice English every day.</option>
+                    </select>
+
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 mb-5">
+                        <p id="speaking-prompt-text" class="font-display font-extrabold text-xl text-brand-dark">“Hello, my name is ___. I am learning English.”</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3 mb-4">
+                        <button id="mic-btn" onclick="startSpeaking()" class="btn-3d btn-3d-green px-6 py-3 rounded-2xl font-display font-extrabold text-sm flex items-center gap-2">
+                            🎙️ Mic se Bolkar Practice Karein
+                        </button>
+                        <button onclick="listenSpeakingPrompt()" class="btn-3d btn-3d-white px-5 py-3 rounded-2xl font-bold text-sm flex items-center gap-2">
+                            🔊 Pehle Sunein
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] text-slate-400 mb-4">Note: Speech recognition browser ke built-in Web Speech API se chalta hai (Chrome/Edge best). Audio server par save nahi hota.</p>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 min-h-[70px]">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase mb-1">Aapki awaaz (Transcript):</p>
+                        <p id="speech-result" class="text-sm font-semibold text-slate-700">Mic button dabakar sentence boliye...</p>
+                    </div>
+                    <p id="speech-status" class="text-sm font-bold mt-3 min-h-[20px]"></p>
+                </div>
+            </section>
+
+            <!-- 7. REAL CONVERSATION (ALEX) -->
+            <section id="view-conversation" class="view-section">
+                <div class="mb-5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Real Conversation</p>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">Chat with Alex</h2>
+                    <p class="text-sm text-slate-500">Sochiye aap ek naye dost se mil rahe hain. Sahi reply chunein.</p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200">
+                    <!-- Chat Bubble -->
+                    <div class="flex items-start gap-3 mb-6">
+                        <div class="w-11 h-11 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-display font-black text-lg shrink-0">A</div>
+                        <div class="bg-slate-100 rounded-2xl rounded-tl-sm p-4 flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-extrabold tracking-wider text-sky-700">ALEX · NEW FRIEND</span>
+                                <span id="conv-progress" class="text-[11px] font-bold text-slate-400">1 / 3</span>
+                            </div>
+                            <p id="conv-prompt" class="font-bold text-slate-900 text-base">Hi! What is your name?</p>
+                            <p id="conv-translation" class="text-xs text-slate-500 mt-0.5">Hi! Aapka naam kya hai?</p>
+                            <button onclick="speakCurrentConv()" class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-brand-700 hover:underline">
+                                🔊 Alex ko sunein
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">Aap kya jawab denge?</p>
+                    <div id="conv-options" class="grid gap-2.5"></div>
+                    <p id="conv-feedback" class="text-sm font-bold mt-3 min-h-[20px]"></p>
+                    <button id="conv-next-btn" onclick="nextConversation()" class="hidden mt-3 btn-3d btn-3d-green px-5 py-2.5 rounded-2xl text-sm font-display font-extrabold">Agla Sawal →</button>
+                </div>
+            </section>
+
+            <!-- 8. SMART REVISION -->
+            <section id="view-revision" class="view-section">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Smart Revision</p>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-900">Jo Seekha, Yaad Rakhein</h2>
+                        <p class="text-sm text-slate-500">Apne saved words ko flashcard ki tarah revise karein.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="hideAllRevision()" class="btn-3d btn-3d-white px-3.5 py-2 rounded-xl text-xs font-bold">Hide All Answers</button>
+                        <button onclick="startHeartQuiz()" class="btn-3d btn-3d-gold px-3.5 py-2 rounded-xl text-xs font-extrabold">❤️ Refill Hearts Quiz</button>
+                    </div>
+                </div>
+
+                <div id="revision-content">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex overflow-x-auto no-scrollbar px-1 py-1.5 justify-between">
+        <button data-nav="learn" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">🗺️</span><span>Path</span>
+        </button>
+        <button data-nav="vocabulary" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">📚</span><span>Words</span>
+        </button>
+        <button data-nav="grammar" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">🧩</span><span>Grammar</span>
+        </button>
+        <button data-nav="reading" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">📖</span><span>Read</span>
+        </button>
+        <button data-nav="books" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">📕</span><span>Books</span>
+        </button>
+        <button data-nav="listening" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">🎧</span><span>Listen</span>
+        </button>
+        <button data-nav="speaking" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">🎙️</span><span>Speak</span>
+        </button>
+        <button data-nav="conversation" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">💬</span><span>Chat</span>
+        </button>
+        <button data-nav="revision" class="mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px]">
+            <span class="text-lg">🔁</span><span>Revise</span>
+        </button>
+    </nav>
+
+    <!-- DATABASE & BACKUP MODAL -->
+    <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-black text-xl text-slate-900">💾 Database &amp; Backup</h3>
+                <button onclick="closeBackupModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                Aapka saara data (XP, Streak, Hearts, Saved Words, Lessons) is browser ke <strong>localStorage</strong> mein 100% free aur offline save hota hai. Dusre phone/laptop par transfer karne ke liye JSON backup export karein.
+            </p>
+
+            <div class="bg-slate-50 rounded-2xl p-3.5 mb-4 grid grid-cols-3 gap-2 text-center border border-slate-100">
+                <div><p class="font-display font-black text-lg text-slate-900" id="bk-xp">0</p><p class="text-[10px] font-bold text-slate-500">XP</p></div>
+                <div><p class="font-display font-black text-lg text-brand-700" id="bk-words">0</p><p class="text-[10px] font-bold text-slate-500">Saved Words</p></div>
+                <div><p class="font-display font-black text-lg text-amber-600" id="bk-lessons">0</p><p class="text-[10px] font-bold text-slate-500">Completed</p></div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="exportBackupJSON()" class="w-full btn-3d btn-3d-emerald py-2.5 rounded-2xl text-sm font-extrabold">
+                    ⬇️ Export Progress (.json)
+                </button>
+                <label class="w-full btn-3d btn-3d-white py-2.5 rounded-2xl text-sm font-extrabold flex items-center justify-center cursor-pointer">
+                    ⬆️ Import Backup (.json)
+                    <input id="import-json-input" type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                </label>
+                <button onclick="openResetConfirm()" class="w-full py-2.5 rounded-2xl text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors mt-2">
+                    🗑️ Reset All Progress
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESET CONFIRM MODAL (No window.confirm used) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-slate-200 text-center">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="font-display font-black text-lg text-slate-900 mb-1">Progress Reset Karein?</h3>
+            <p class="text-xs text-slate-500 mb-5">Saara XP, streak, saved words aur completed lessons delete ho jayenge. Yeh undo nahi hoga.</p>
+            <div class="flex gap-2">
+                <button onclick="closeResetConfirm()" class="flex-1 btn-3d btn-3d-white py-2.5 rounded-2xl text-sm font-bold">Cancel</button>
+                <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEART REFILL MODAL -->
+    <div id="heart-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-slate-200 text-center">
+            <div class="text-5xl mb-2">❤️</div>
+            <h3 class="font-display font-black text-xl text-slate-900 mb-1">Hearts: <span id="hm-count">5</span> / 5</h3>
+            <p class="text-xs text-slate-500 mb-5">Galat jawab dene par 1 Heart kam hota hai. Free mein refill karne ke liye Revision Quiz khelein ya 20 Gems use karein.</p>
+            <div class="space-y-2.5">
+                <button onclick="refillHeartsWithGems()" class="w-full btn-3d btn-3d-emerald py-2.5 rounded-2xl text-sm font-extrabold">💎 Refill Full (20 Gems)</button>
+                <button onclick="closeHeartModal(); startHeartQuiz();" class="w-full btn-3d btn-3d-gold py-2.5 rounded-2xl text-sm font-extrabold">🔁 Practice to Earn +1 Heart</button>
+                <button onclick="closeHeartModal()" class="w-full py-2 text-xs font-bold text-slate-400">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl whitespace-nowrap"></div>
+
+    <!-- WORD TRANSLATE POPOVER MODAL (Books Reader) -->
+    <div id="word-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" onclick="if(event.target===this) closeWordModal()">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border-2 border-slate-200">
+            <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-brand-700">Dictionary</p>
+                    <h4 id="wm-word" class="font-display font-black text-2xl text-slate-900">Word</h4>
+                </div>
+                <button onclick="closeWordModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            </div>
+            <p id="wm-meaning" class="text-sm font-bold text-brand-700 bg-emerald-50 border border-emerald-100 rounded-xl p-3 mb-2">Meaning</p>
+            <p id="wm-note" class="text-[11px] text-slate-400 mb-4"></p>
+            <div class="flex gap-2">
+                <button id="wm-speak-btn" class="btn-3d btn-3d-white px-3.5 py-2.5 rounded-xl text-sm font-bold shrink-0">🔊 Listen</button>
+                <button id="wm-save-btn" class="flex-1 btn-3d btn-3d-green py-2.5 rounded-xl text-xs font-display font-extrabold">+ Save (+10 XP)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. ALL 180 VOCABULARY WORDS (30 Days × 6 Words/Day)
+        // ============================================================
+        const vocabulary = [
+            { id: 'help', word: 'Help', pronunciation: '/help/', meaning: 'madad karna', example: 'Can you help me, please?' },
+            { id: 'understand', word: 'Understand', pronunciation: '/ˌʌndərˈstænd/', meaning: 'samajhna', example: 'I understand the question.' },
+            { id: 'practice', word: 'Practice', pronunciation: '/ˈpræktɪs/', meaning: 'abhyas karna', example: 'I practice English every day.' },
+            { id: 'ready', word: 'Ready', pronunciation: '/ˈredi/', meaning: 'taiyaar', example: 'I am ready to go.' },
+            { id: 'usually', word: 'Usually', pronunciation: '/ˈjuːʒuəli/', meaning: 'aam taur par', example: 'I usually drink tea in the morning.' },
+            { id: 'together', word: 'Together', pronunciation: '/təˈɡeðər/', meaning: 'saath mein', example: 'Let us learn together.' },
+            { id: 'ask', word: 'Ask', pronunciation: '/æsk/', meaning: 'poochhna', example: 'May I ask you a question?' },
+            { id: 'answer', word: 'Answer', pronunciation: '/ˈænsər/', meaning: 'jawab dena', example: 'Please answer the phone.' },
+            { id: 'arrive', word: 'Arrive', pronunciation: '/əˈraɪv/', meaning: 'pahunchna', example: 'We arrive at work at nine.' },
+            { id: 'borrow', word: 'Borrow', pronunciation: '/ˈbɑːroʊ/', meaning: 'udhaar lena', example: 'Can I borrow your pen?' },
+            { id: 'buy', word: 'Buy', pronunciation: '/baɪ/', meaning: 'khareedna', example: 'I need to buy some milk.' },
+            { id: 'call', word: 'Call', pronunciation: '/kɔːl/', meaning: 'phone karna', example: 'I will call you tonight.' },
+            { id: 'carry', word: 'Carry', pronunciation: '/ˈkæri/', meaning: 'le jaana', example: 'Please carry this bag.' },
+            { id: 'change', word: 'Change', pronunciation: '/tʃeɪndʒ/', meaning: 'badalna', example: 'I want to change my seat.' },
+            { id: 'choose', word: 'Choose', pronunciation: '/tʃuːz/', meaning: 'chunna', example: 'You can choose any book.' },
+            { id: 'clean', word: 'Clean', pronunciation: '/kliːn/', meaning: 'saaf karna', example: 'I clean my room every Sunday.' },
+            { id: 'close', word: 'Close', pronunciation: '/kloʊz/', meaning: 'band karna', example: 'Please close the door.' },
+            { id: 'cook', word: 'Cook', pronunciation: '/kʊk/', meaning: 'khana banana', example: 'I cook dinner at home.' },
+            { id: 'cost', word: 'Cost', pronunciation: '/kɔːst/', meaning: 'keemat hona', example: 'How much does this cost?' },
+            { id: 'decide', word: 'Decide', pronunciation: '/dɪˈsaɪd/', meaning: 'faisla karna', example: 'We can decide tomorrow.' },
+            { id: 'describe', word: 'Describe', pronunciation: '/dɪˈskraɪb/', meaning: 'bayan karna', example: 'Can you describe the place?' },
+            { id: 'easy', word: 'Easy', pronunciation: '/ˈiːzi/', meaning: 'aasaan', example: 'This lesson is easy to understand.' },
+            { id: 'enough', word: 'Enough', pronunciation: '/ɪˈnʌf/', meaning: 'kaafi', example: 'We have enough time.' },
+            { id: 'enjoy', word: 'Enjoy', pronunciation: '/ɪnˈdʒɔɪ/', meaning: 'maza lena', example: 'I enjoy listening to music.' },
+            { id: 'forget', word: 'Forget', pronunciation: '/fərˈɡet/', meaning: 'bhool jaana', example: 'Do not forget your keys.' },
+            { id: 'happen', word: 'Happen', pronunciation: '/ˈhæpən/', meaning: 'hona', example: 'What happened yesterday?' },
+            { id: 'invite', word: 'Invite', pronunciation: '/ɪnˈvaɪt/', meaning: 'bulaana', example: 'I will invite my friends.' },
+            { id: 'leave', word: 'Leave', pronunciation: '/liːv/', meaning: 'nikalna', example: 'We leave home at eight.' },
+            { id: 'need', word: 'Need', pronunciation: '/niːd/', meaning: 'zaroorat hona', example: 'I need a little more time.' },
+            { id: 'offer', word: 'Offer', pronunciation: '/ˈɔːfər/', meaning: 'pesh karna', example: 'They offer tea to every guest.' },
+            { id: 'order', word: 'Order', pronunciation: '/ˈɔːrdər/', meaning: 'mangaana', example: 'I would like to order lunch.' },
+            { id: 'pay', word: 'Pay', pronunciation: '/peɪ/', meaning: 'paise dena', example: 'Can I pay by card?' },
+            { id: 'plan', word: 'Plan', pronunciation: '/plæn/', meaning: 'yojana banana', example: 'Let us plan our trip.' },
+            { id: 'return', word: 'Return', pronunciation: '/rɪˈtɜːrn/', meaning: 'lautna', example: 'I return home by six.' },
+            { id: 'share', word: 'Share', pronunciation: '/ʃer/', meaning: 'baantna', example: 'We share our lunch.' },
+            { id: 'spend', word: 'Spend', pronunciation: '/spend/', meaning: 'bitaana (samay/paise)', example: 'I spend time with my family.' },
+            { id: 'start', word: 'Start', pronunciation: '/stɑːrt/', meaning: 'shuru karna', example: 'The class starts at ten.' },
+            { id: 'travel', word: 'Travel', pronunciation: '/ˈtrævəl/', meaning: 'safar karna', example: 'I travel by bus to work.' },
+            { id: 'wait', word: 'Wait', pronunciation: '/weɪt/', meaning: 'intezaar karna', example: 'Please wait for me here.' },
+            { id: 'wash', word: 'Wash', pronunciation: '/wɑːʃ/', meaning: 'dhona', example: 'I wash my hands before lunch.' },
+            { id: 'work', word: 'Work', pronunciation: '/wɜːrk/', meaning: 'kaam karna', example: 'I work in a small office.' },
+            { id: 'worry', word: 'Worry', pronunciation: '/ˈwɜːri/', meaning: 'chinta karna', example: 'Do not worry; I can help.' },
+            // Days 8 to 30 (138 New Everyday Words for 1-Month Fluency)
+            { id: 'accept', word: 'Accept', pronunciation: '/əkˈsept/', meaning: 'swikaar karna', example: 'Please accept my apology.' },
+            { id: 'achieve', word: 'Achieve', pronunciation: '/əˈtʃiːv/', meaning: 'haasil karna', example: 'You can achieve your goal.' },
+            { id: 'advice', word: 'Advice', pronunciation: '/ədˈvaɪs/', meaning: 'salaah', example: 'Thank you for your good advice.' },
+            { id: 'agree', word: 'Agree', pronunciation: '/əˈɡriː/', meaning: 'sehmat hona', example: 'I completely agree with you.' },
+            { id: 'allow', word: 'Allow', pronunciation: '/əˈlaʊ/', meaning: 'ijazat dena', example: 'They allow phones inside.' },
+            { id: 'always', word: 'Always', pronunciation: '/ˈɔːlweɪz/', meaning: 'hamesha', example: 'She always speaks politely.' },
+            { id: 'appear', word: 'Appear', pronunciation: '/əˈpɪər/', meaning: 'dikhai dena', example: 'The stars appear at night.' },
+            { id: 'believe', word: 'Believe', pronunciation: '/bɪˈliːv/', meaning: 'bharosa karna', example: 'I believe in hard work.' },
+            { id: 'belong', word: 'Belong', pronunciation: '/bɪˈlɔːŋ/', meaning: 'sambandhit hona', example: 'Does this bag belong to you?' },
+            { id: 'benefit', word: 'Benefit', pronunciation: '/ˈbenɪfɪt/', meaning: 'faayda', example: 'Walking has many health benefits.' },
+            { id: 'between', word: 'Between', pronunciation: '/bɪˈtwiːn/', meaning: 'beech mein', example: 'Sit between Ravi and Amit.' },
+            { id: 'brave', word: 'Brave', pronunciation: '/breɪv/', meaning: 'bahaadur', example: 'Be brave and speak up.' },
+            { id: 'bright', word: 'Bright', pronunciation: '/braɪt/', meaning: 'chamakdaar', example: 'Today is a bright sunny day.' },
+            { id: 'build', word: 'Build', pronunciation: '/bɪld/', meaning: 'banana / nirmaan karna', example: 'Let us build a good habit.' },
+            { id: 'busy', word: 'Busy', pronunciation: '/ˈbɪzi/', meaning: 'vyast', example: 'I am busy right now.' },
+            { id: 'calm', word: 'Calm', pronunciation: '/kɑːm/', meaning: 'shaant', example: 'Please stay calm.' },
+            { id: 'careful', word: 'Careful', pronunciation: '/ˈkerfəl/', meaning: 'saavdhaan', example: 'Be careful while driving.' },
+            { id: 'celebrate', word: 'Celebrate', pronunciation: '/ˈselɪbreɪt/', meaning: 'manana', example: 'We celebrate Diwali with joy.' },
+            { id: 'certain', word: 'Certain', pronunciation: '/ˈsɜːrtn/', meaning: 'pakka / nishchit', example: 'Are you certain about this?' },
+            { id: 'chance', word: 'Chance', pronunciation: '/tʃæns/', meaning: 'mauka', example: 'Give me one more chance.' },
+            { id: 'clear', word: 'Clear', pronunciation: '/klɪər/', meaning: 'saaf / spasht', example: 'Your English is very clear.' },
+            { id: 'collect', word: 'Collect', pronunciation: '/kəˈlekt/', meaning: 'ikattha karna', example: 'I collect old coins.' },
+            { id: 'comfortable', word: 'Comfortable', pronunciation: '/ˈkʌmftəbl/', meaning: 'aaraamdayak', example: 'This chair is very comfortable.' },
+            { id: 'compare', word: 'Compare', pronunciation: '/kəmˈper/', meaning: 'tulna karna', example: 'Do not compare yourself with others.' },
+            { id: 'complete', word: 'Complete', pronunciation: '/kəmˈpliːt/', meaning: 'poora karna', example: 'I will complete this today.' },
+            { id: 'confident', word: 'Confident', pronunciation: '/ˈkɑːnfɪdənt/', meaning: 'aatmavishwasi', example: 'She feels confident speaking English.' },
+            { id: 'confirm', word: 'Confirm', pronunciation: '/kənˈfɜːrm/', meaning: 'pukka karna', example: 'Please confirm your booking.' },
+            { id: 'connect', word: 'Connect', pronunciation: '/kəˈnekt/', meaning: 'jodna', example: 'Let us connect on a call.' },
+            { id: 'consider', word: 'Consider', pronunciation: '/kənˈsɪdər/', meaning: 'vichar karna', example: 'Please consider my request.' },
+            { id: 'continue', word: 'Continue', pronunciation: '/kənˈtɪnjuː/', meaning: 'jaari rakhna', example: 'Continue practicing every day.' },
+            { id: 'create', word: 'Create', pronunciation: '/kriˈeɪt/', meaning: 'banana / rachna karna', example: 'Create a simple daily routine.' },
+            { id: 'curious', word: 'Curious', pronunciation: '/ˈkjʊriəs/', meaning: 'jigyaasu / jaanne ko utsuk', example: 'Children are always curious.' },
+            { id: 'daily', word: 'Daily', pronunciation: '/ˈdeɪli/', meaning: 'rozana', example: 'Daily practice brings success.' },
+            { id: 'danger', word: 'Danger', pronunciation: '/ˈdeɪndʒər/', meaning: 'khatra', example: 'Drive slowly to avoid danger.' },
+            { id: 'delicious', word: 'Delicious', pronunciation: '/dɪˈlɪʃəs/', meaning: 'swaadhishṭ', example: 'This food is delicious.' },
+            { id: 'depend', word: 'Depend', pronunciation: '/dɪˈpend/', meaning: 'nirbhar hona', example: 'It depends on the weather.' },
+            { id: 'develop', word: 'Develop', pronunciation: '/dɪˈveləp/', meaning: 'viksit karna', example: 'Develop the habit of reading.' },
+            { id: 'different', word: 'Different', pronunciation: '/ˈdɪfrənt/', meaning: 'alag', example: 'Every person is different.' },
+            { id: 'difficult', word: 'Difficult', pronunciation: '/ˈdɪfɪkəlt/', meaning: 'mushkil', example: 'It is not as difficult as it looks.' },
+            { id: 'discuss', word: 'Discuss', pronunciation: '/dɪˈskʌs/', meaning: 'charcha karna', example: 'Let us discuss this tomorrow.' },
+            { id: 'dream', word: 'Dream', pronunciation: '/driːm/', meaning: 'sapna', example: 'Follow your dream with passion.' },
+            { id: 'during', word: 'During', pronunciation: '/ˈdʊrɪŋ/', meaning: 'ke dauran', example: 'Do not talk during the exam.' },
+            { id: 'early', word: 'Early', pronunciation: '/ˈɜːrli/', meaning: 'jaldi', example: 'I wake up early every day.' },
+            { id: 'effort', word: 'Effort', pronunciation: '/ˈefərt/', meaning: 'koshiṣ / prayaas', example: 'Your effort will pay off.' },
+            { id: 'energy', word: 'Energy', pronunciation: '/ˈenərdʒi/', meaning: 'urja / taaqat', example: 'I have a lot of energy today.' },
+            { id: 'exactly', word: 'Exactly', pronunciation: '/ɪɡˈzæktli/', meaning: 'bilkul wahi', example: 'That is exactly what I meant.' },
+            { id: 'excited', word: 'Excited', pronunciation: '/ɪkˈsaɪtɪd/', meaning: 'utsaahit', example: 'I am excited about the trip.' },
+            { id: 'excuse', word: 'Excuse', pronunciation: '/ɪkˈskjuːz/', meaning: 'bahana / maaf kijiye', example: 'Excuse me, where is the exit?' },
+            { id: 'expect', word: 'Expect', pronunciation: '/ɪkˈspekt/', meaning: 'umeed karna', example: 'I expect good results soon.' },
+            { id: 'explain', word: 'Explain', pronunciation: '/ɪkˈspleɪn/', meaning: 'samjhaana', example: 'Can you explain this again?' },
+            { id: 'express', word: 'Express', pronunciation: '/ɪkˈspres/', meaning: 'vyakt karna', example: 'Express your ideas clearly.' },
+            { id: 'famous', word: 'Famous', pronunciation: '/ˈfeɪməs/', meaning: 'prasiddh', example: 'Jaipur is famous for its forts.' },
+            { id: 'favorite', word: 'Favorite', pronunciation: '/ˈfeɪvərɪt/', meaning: 'pasandeeda', example: 'Reading is my favorite hobby.' },
+            { id: 'feeling', word: 'Feeling', pronunciation: '/ˈfiːlɪŋ/', meaning: 'bhaavna / ehsaas', example: 'I have a good feeling about this.' },
+            { id: 'finally', word: 'Finally', pronunciation: '/ˈfaɪnəli/', meaning: 'aakhirkar', example: 'Finally, I finished my book.' },
+            { id: 'focus', word: 'Focus', pronunciation: '/ˈfoʊkəs/', meaning: 'dhyaan lagana', example: 'Focus on one step at a time.' },
+            { id: 'follow', word: 'Follow', pronunciation: '/ˈfɑːloʊ/', meaning: 'paalan karna / peechhe aana', example: 'Please follow these steps.' },
+            { id: 'friendly', word: 'Friendly', pronunciation: '/ˈfrendli/', meaning: 'milansaar / dostana', example: 'The staff here is very friendly.' },
+            { id: 'future', word: 'Future', pronunciation: '/ˈfjuːtʃər/', meaning: 'bhavishya', example: 'Build a bright future for yourself.' },
+            { id: 'gentle', word: 'Gentle', pronunciation: '/ˈdʒentl/', meaning: 'namra / komal', example: 'Be gentle with everyone.' },
+            { id: 'grateful', word: 'Grateful', pronunciation: '/ˈɡreɪtfl/', meaning: 'aabhaari / shukraguzar', example: 'I am grateful for your support.' },
+            { id: 'grow', word: 'Grow', pronunciation: '/ɡroʊ/', meaning: 'badhna / vikaas karna', example: 'Learn every day to grow fast.' },
+            { id: 'guess', word: 'Guess', pronunciation: '/ɡes/', meaning: 'andaza lagana', example: 'Can you guess my age?' },
+            { id: 'habit', word: 'Habit', pronunciation: '/ˈhæbɪt/', meaning: 'aadat', example: 'Make reading a daily habit.' },
+            { id: 'health', word: 'Health', pronunciation: '/helθ/', meaning: 'swasthya / sehat', example: 'Health is real wealth.' },
+            { id: 'healthy', word: 'Healthy', pronunciation: '/ˈhelθi/', meaning: 'swasth / sehatmand', example: 'Eat healthy food daily.' },
+            { id: 'honest', word: 'Honest', pronunciation: '/ˈɑːnɪst/', meaning: 'imaandar', example: 'Always be honest with yourself.' },
+            { id: 'hope', word: 'Hope', pronunciation: '/hoʊp/', meaning: 'aasha / umeed', example: 'I hope you are doing well.' },
+            { id: 'hungry', word: 'Hungry', pronunciation: '/ˈhʌŋɡri/', meaning: 'bhookha', example: 'I am hungry, let us eat.' },
+            { id: 'hurry', word: 'Hurry', pronunciation: '/ˈhɜːri/', meaning: 'jaldi karna', example: 'Hurry up, we are late.' },
+            { id: 'idea', word: 'Idea', pronunciation: '/aɪˈdɪə/', meaning: 'vichar / upaay', example: 'That is a brilliant idea!' },
+            { id: 'imagine', word: 'Imagine', pronunciation: '/ɪˈmædʒɪn/', meaning: 'kalpana karna', example: 'Imagine speaking fluent English.' },
+            { id: 'important', word: 'Important', pronunciation: '/ɪmˈpɔːrtnt/', meaning: 'mahatvapurna / zaroori', example: 'Listening is very important.' },
+            { id: 'improve', word: 'Improve', pronunciation: '/ɪmˈpruːv/', meaning: 'sudhaar karna', example: 'My English will improve in 30 days.' },
+            { id: 'include', word: 'Include', pronunciation: '/ɪnˈkluːd/', meaning: 'shaamil karna', example: 'Does the price include breakfast?' },
+            { id: 'increase', word: 'Increase', pronunciation: '/ɪnˈkriːs/', meaning: 'badhana', example: 'Increase your vocabulary daily.' },
+            { id: 'instead', word: 'Instead', pronunciation: '/ɪnˈsted/', meaning: 'ke bajay', example: 'Drink tea instead of soda.' },
+            { id: 'interest', word: 'Interest', pronunciation: '/ˈɪntrəst/', meaning: 'ruchi / dilchaspi', example: 'I have an interest in coding.' },
+            { id: 'introduce', word: 'Introduce', pronunciation: '/ˌɪntrəˈduːs/', meaning: 'parichay karana', example: 'Let me introduce myself.' },
+            { id: 'journey', word: 'Journey', pronunciation: '/ˈdʒɜːrni/', meaning: 'safar / yatra', example: 'Learning is a wonderful journey.' },
+            { id: 'kindness', word: 'Kindness', pronunciation: '/ˈkaɪndnəs/', meaning: 'daya / bhalaai', example: 'Kindness makes the world better.' },
+            { id: 'knowledge', word: 'Knowledge', pronunciation: '/ˈnɑːlɪdʒ/', meaning: 'gyaan', example: 'Knowledge is power.' },
+            { id: 'language', word: 'Language', pronunciation: '/ˈlæŋɡwɪdʒ/', meaning: 'bhasha', example: 'English is a global language.' },
+            { id: 'laugh', word: 'Laugh', pronunciation: '/læf/', meaning: 'hansna', example: 'We laughed a lot yesterday.' },
+            { id: 'lazy', word: 'Lazy', pronunciation: '/ˈleɪzi/', meaning: 'aalsi', example: 'Do not be lazy today.' },
+            { id: 'listen', word: 'Listen', pronunciation: '/ˈlɪsn/', meaning: 'sunna', example: 'Listen carefully to the audio.' },
+            { id: 'lucky', word: 'Lucky', pronunciation: '/ˈlʌki/', meaning: 'bhaagyashaali', example: 'I feel lucky to have you.' },
+            { id: 'manage', word: 'Manage', pronunciation: '/ˈmænɪdʒ/', meaning: 'prabandh karna / sambhalna', example: 'I can manage my time well.' },
+            { id: 'meaning', word: 'Meaning', pronunciation: '/ˈmiːnɪŋ/', meaning: 'arth / matlab', example: 'What is the meaning of this word?' },
+            { id: 'memory', word: 'Memory', pronunciation: '/ˈmeməri/', meaning: 'yaaddasht', example: 'Practice builds strong memory.' },
+            { id: 'mention', word: 'Mention', pronunciation: '/ˈmenʃn/', meaning: 'zikr karna', example: 'You did not mention the time.' },
+            { id: 'message', word: 'Message', pronunciation: '/ˈmesɪdʒ/', meaning: 'sandesh', example: 'I sent you a message.' },
+            { id: 'mind', word: 'Mind', pronunciation: '/maɪnd/', meaning: 'dimag / bura maanna', example: 'Do you mind waiting a minute?' },
+            { id: 'mistake', word: 'Mistake', pronunciation: '/mɪˈsteɪk/', meaning: 'galti', example: 'Learn from every mistake.' },
+            { id: 'moment', word: 'Moment', pronunciation: '/ˈmoʊmənt/', meaning: 'pal / kshan', example: 'Wait a moment, please.' },
+            { id: 'nature', word: 'Nature', pronunciation: '/ˈneɪtʃər/', meaning: 'prakriti / swabhav', example: 'I love spending time in nature.' },
+            { id: 'notice', word: 'Notice', pronunciation: '/ˈnoʊtɪs/', meaning: 'dhyaan dena', example: 'Did you notice the change?' },
+            { id: 'opinion', word: 'Opinion', pronunciation: '/əˈpɪnjən/', meaning: 'raay', example: 'What is your honest opinion?' },
+            { id: 'opportunity', word: 'Opportunity', pronunciation: '/ˌɑːpərˈtuːnəti/', meaning: 'avsar / mauka', example: 'This is a great opportunity.' },
+            { id: 'patient', word: 'Patient', pronunciation: '/ˈpeɪʃnt/', meaning: 'dhairya rakhne wala', example: 'Be patient while learning.' },
+            { id: 'peace', word: 'Peace', pronunciation: '/piːs/', meaning: 'shaanti', example: 'I enjoy the morning peace.' },
+            { id: 'perfect', word: 'Perfect', pronunciation: '/ˈpɜːrfɪkt/', meaning: 'bilkul sahi', example: 'Practice makes you better, not perfect.' },
+            { id: 'polite', word: 'Polite', pronunciation: '/pəˈlaɪt/', meaning: 'vinamra / shishtaachari', example: 'Always be polite to elders.' },
+            { id: 'possible', word: 'Possible', pronunciation: '/ˈpɑːsəbl/', meaning: 'sambhav', example: 'Everything is possible with effort.' },
+            { id: 'prepare', word: 'Prepare', pronunciation: '/prɪˈper/', meaning: 'taiyaari karna', example: 'Prepare for tomorrow today.' },
+            { id: 'proud', word: 'Proud', pronunciation: '/praʊd/', meaning: 'garv', example: 'I am proud of your progress.' },
+            { id: 'purpose', word: 'Purpose', pronunciation: '/ˈpɜːrpəs/', meaning: 'uddeshya / maksad', example: 'Speak with a clear purpose.' },
+            { id: 'quiet', word: 'Quiet', pronunciation: '/ˈkwaɪət/', meaning: 'shaant / chup', example: 'This library is very quiet.' },
+            { id: 'realize', word: 'Realize', pronunciation: '/ˈriːəlaɪz/', meaning: 'ehsaas hona / samajhna', example: 'I realize my mistake now.' },
+            { id: 'reason', word: 'Reason', pronunciation: '/ˈriːzn/', meaning: 'kaaran', example: 'What is the reason for the delay?' },
+            { id: 'receive', word: 'Receive', pronunciation: '/rɪˈsiːv/', meaning: 'praapt karna', example: 'Did you receive my email?' },
+            { id: 'remember', word: 'Remember', pronunciation: '/rɪˈmembər/', meaning: 'yaad rakhna', example: 'Always remember to smile.' },
+            { id: 'repeat', word: 'Repeat', pronunciation: '/rɪˈpiːt/', meaning: 'dohrāna', example: 'Could you please repeat that?' },
+            { id: 'reply', word: 'Reply', pronunciation: '/rɪˈplaɪ/', meaning: 'jawab dena', example: 'I will reply soon.' },
+            { id: 'respect', word: 'Respect', pronunciation: '/rɪˈspekt/', meaning: 'sammaan karna', example: 'Respect everyone around you.' },
+            { id: 'result', word: 'Result', pronunciation: '/rɪˈzʌlt/', meaning: 'parinaam / nateeja', example: 'Hard work gives good results.' },
+            { id: 'routine', word: 'Routine', pronunciation: '/ruːˈtiːn/', meaning: 'dincharya', example: 'Stick to your study routine.' },
+            { id: 'safe', word: 'Safe', pronunciation: '/seɪf/', meaning: 'surakshit', example: 'Have a safe journey home.' },
+            { id: 'search', word: 'Search', pronunciation: '/sɜːrtʃ/', meaning: 'khojna', example: 'Search for new words daily.' },
+            { id: 'simple', word: 'Simple', pronunciation: '/ˈsɪmpl/', meaning: 'saadharan / aasaan', example: 'Keep your sentences simple.' },
+            { id: 'smile', word: 'Smile', pronunciation: '/smaɪl/', meaning: 'muskurana', example: 'A smile opens every door.' },
+            { id: 'solution', word: 'Solution', pronunciation: '/səˈluːʃn/', meaning: 'samaadhan', example: 'We will find a solution.' },
+            { id: 'special', word: 'Special', pronunciation: '/ˈspeʃl/', meaning: 'khaas', example: 'Today is a special day.' },
+            { id: 'strong', word: 'Strong', pronunciation: '/strɔːŋ/', meaning: 'mazboot', example: 'Stay strong and keep learning.' },
+            { id: 'success', word: 'Success', pronunciation: '/səkˈses/', meaning: 'safalta', example: 'Success comes from consistency.' },
+            { id: 'suggest', word: 'Suggest', pronunciation: '/səˈdʒest/', meaning: 'sujhaav dena', example: 'Can you suggest a good book?' },
+            { id: 'support', word: 'Support', pronunciation: '/səˈpɔːrt/', meaning: 'samarthan / saath dena', example: 'Thanks for your constant support.' },
+            { id: 'surprise', word: 'Surprise', pronunciation: '/sərˈpraɪz/', meaning: 'aashcharya / surprise', example: 'I have a surprise for you.' },
+            { id: 'thankful', word: 'Thankful', pronunciation: '/ˈθæŋkfəl/', meaning: 'shukraguzar', example: 'Be thankful for small wins.' },
+            { id: 'thought', word: 'Thought', pronunciation: '/θɔːt/', meaning: 'vichar / soch', example: 'That is a thoughtful idea.' },
+            { id: 'tired', word: 'Tired', pronunciation: '/ˈtaɪərd/', meaning: 'thaka hua', example: 'I feel tired after work.' },
+            { id: 'today', word: 'Today', pronunciation: '/təˈdeɪ/', meaning: 'aaj', example: 'Start learning today.' },
+            { id: 'tomorrow', word: 'Tomorrow', pronunciation: '/təˈmɑːroʊ/', meaning: 'kal (aane wala)', example: 'I will see you tomorrow.' },
+            { id: 'trust', word: 'Trust', pronunciation: '/trʌst/', meaning: 'vishwas karna', example: 'Trust the learning process.' },
+            { id: 'truth', word: 'Truth', pronunciation: '/truːθ/', meaning: 'sach', example: 'Always tell the truth.' },
+            { id: 'useful', word: 'Useful', pronunciation: '/ˈjuːsfl/', meaning: 'upayogi / kaam ka', example: 'This app is very useful.' },
+            { id: 'value', word: 'Value', pronunciation: '/ˈvæljuː/', meaning: 'mulya / keemat', example: 'Value your time every day.' },
+            { id: 'welcome', word: 'Welcome', pronunciation: '/ˈwelkəm/', meaning: 'swagat hai', example: 'You are always welcome here.' },
+            { id: 'wonderful', word: 'Wonderful', pronunciation: '/ˈwʌndərfl/', meaning: 'shandaar / adbhut', example: 'You did a wonderful job!' },
+            // Professional & Advanced Level Words (30 Words for Interviews, Office & Fluent Speaking)
+            { id: 'accomplish', word: 'Accomplish', pronunciation: '/əˈkɑːmplɪʃ/', meaning: 'safaltapoorvak poora karna', example: 'We can accomplish this goal together.' },
+            { id: 'acknowledge', word: 'Acknowledge', pronunciation: '/əkˈnɑːlɪdʒ/', meaning: 'swikaar karna / maan lena', example: 'Please acknowledge receipt of this email.' },
+            { id: 'adaptable', word: 'Adaptable', pronunciation: '/əˈdæptəbl/', meaning: 'paristhiti ke anusaar dhalne wala', example: 'Being adaptable helps in every career.' },
+            { id: 'ambiguous', word: 'Ambiguous', pronunciation: '/æmˈbɪɡjuəs/', meaning: 'aspasht / do arth wala', example: 'The instructions were slightly ambiguous.' },
+            { id: 'analyze', word: 'Analyze', pronunciation: '/ˈænəlaɪz/', meaning: 'vishleshan karna (gehraai se jaanchna)', example: 'Let us analyze the data before deciding.' },
+            { id: 'approach', word: 'Approach', pronunciation: '/əˈproʊtʃ/', meaning: 'tareeka / nazariya', example: 'We need a practical approach to this problem.' },
+            { id: 'articulate', word: 'Articulate', pronunciation: '/ɑːrˈtɪkjuleɪt/', meaning: 'spasht roop se baat rakhna', example: 'She can articulate her ideas very well.' },
+            { id: 'collaborate', word: 'Collaborate', pronunciation: '/kəˈlæbəreɪt/', meaning: 'milkar kaam karna', example: 'Our teams collaborate on big projects.' },
+            { id: 'commitment', word: 'Commitment', pronunciation: '/kəˈmɪtmənt/', meaning: 'pratibaddhta / pakka iraada', example: 'Your commitment to learning is inspiring.' },
+            { id: 'comprehensive', word: 'Comprehensive', pronunciation: '/ˌkɑːmprɪˈhensɪv/', meaning: 'vistaarit / sab kuch shaamil karne wala', example: 'He prepared a comprehensive report.' },
+            { id: 'consistent', word: 'Consistent', pronunciation: '/kənˈsɪstənt/', meaning: 'lagataar / nirantar', example: 'Consistent effort leads to mastery.' },
+            { id: 'crucial', word: 'Crucial', pronunciation: '/ˈkruːʃl/', meaning: 'atyant mahatvapurna', example: 'Time management is crucial for success.' },
+            { id: 'delegate', word: 'Delegate', pronunciation: '/ˈdelɪɡeɪt/', meaning: 'zimmedari saunpna', example: 'Good leaders know how to delegate tasks.' },
+            { id: 'demonstrate', word: 'Demonstrate', pronunciation: '/ˈdemənstreɪt/', meaning: 'karke dikhana / pramanit karna', example: 'Can you demonstrate how this works?' },
+            { id: 'efficient', word: 'Efficient', pronunciation: '/ɪˈfɪʃnt/', meaning: 'kushal / kam samay mein behtar kaam', example: 'We need a more efficient workflow.' },
+            { id: 'emphasize', word: 'Emphasize', pronunciation: '/ˈemfəsaɪz/', meaning: 'zor dena / mahatva batana', example: 'I want to emphasize the importance of quality.' },
+            { id: 'enhance', word: 'Enhance', pronunciation: '/ɪnˈhæns/', meaning: 'behtar banana / badhana', example: 'Reading daily will enhance your vocabulary.' },
+            { id: 'evaluate', word: 'Evaluate', pronunciation: '/ɪˈvæljueɪt/', meaning: 'mulyankan karna / parkhna', example: 'We will evaluate the results next week.' },
+            { id: 'executive', word: 'Executive', pronunciation: '/ɪɡˈzekjətɪv/', meaning: 'uchch adhikari / kaaryakari', example: 'The executive team approved the budget.' },
+            { id: 'feasible', word: 'Feasible', pronunciation: '/ˈfiːzəbl/', meaning: 'vyavahaarik / karne yogya', example: 'Is this deadline feasible for your team?' },
+            { id: 'implement', word: 'Implement', pronunciation: '/ˈɪmplɪment/', meaning: 'laagu karna', example: 'We plan to implement the new strategy soon.' },
+            { id: 'initiative', word: 'Initiative', pronunciation: '/ɪˈnɪʃətɪv/', meaning: 'pehal / nayi shuruaat', example: 'Thank you for taking the initiative on this.' },
+            { id: 'innovative', word: 'Innovative', pronunciation: '/ˈɪnəveɪtɪv/', meaning: 'naya aur rachaatmak', example: 'They shared an innovative solution.' },
+            { id: 'negotiate', word: 'Negotiate', pronunciation: '/nɪˈɡoʊʃieɪt/', meaning: 'baatcheet karke sauda tay karna', example: 'She knows how to negotiate professionally.' },
+            { id: 'objective', word: 'Objective', pronunciation: '/əbˈdʒektɪv/', meaning: 'uddeshya / lakshya', example: 'Our main objective is customer satisfaction.' },
+            { id: 'perspective', word: 'Perspective', pronunciation: '/pərˈspektɪv/', meaning: 'nazariya / drishtikon', example: 'I appreciate your fresh perspective.' },
+            { id: 'prioritize', word: 'Prioritize', pronunciation: '/praɪˈɔːrətaɪz/', meaning: 'prathmikta dena', example: 'Always prioritize the most urgent tasks.' },
+            { id: 'proficient', word: 'Proficient', pronunciation: '/prəˈfɪʃnt/', meaning: 'nipun / daksh', example: 'He is proficient in spoken English.' },
+            { id: 'resilient', word: 'Resilient', pronunciation: '/rɪˈzɪliənt/', meaning: 'mushkilon se ubarne wala', example: 'Stay resilient when facing challenges.' },
+            { id: 'strategy', word: 'Strategy', pronunciation: '/ˈstrætədʒi/', meaning: 'ranniti / yojana', example: 'We need a clear strategy for growth.' }
+        ];
+
+        const conversations = [
+            {
+                prompt: 'Hi! What is your name?',
+                translation: 'Hi! Aapka naam kya hai?',
+                audio: 'Hi! What is your name?',
+                options: [
+                    { text: 'My name is Neha.', meaning: 'Mera naam Neha hai.', correct: true },
+                    { text: 'I am fine, thank you.', meaning: 'Main theek hoon, shukriya.', correct: false },
+                    { text: 'It is five o’clock.', meaning: 'Paanch baje hain.', correct: false }
+                ]
+            },
+            {
+                prompt: 'Nice to meet you, Neha! How are you?',
+                translation: 'Aapse milkar achha laga, Neha! Aap kaisi hain?',
+                audio: 'Nice to meet you, Neha! How are you?',
+                options: [
+                    { text: 'I am fine, thank you. And you?', meaning: 'Main theek hoon, shukriya. Aur aap?', correct: true },
+                    { text: 'My name is Neha.', meaning: 'Mera naam Neha hai.', correct: false },
+                    { text: 'I would like some tea.', meaning: 'Mujhe chai chahiye.', correct: false }
+                ]
+            },
+            {
+                prompt: 'What do you like to do in your free time?',
+                translation: 'Aap khaali samay mein kya karna pasand karti hain?',
+                audio: 'What do you like to do in your free time?',
+                options: [
+                    { text: 'I like reading books.', meaning: 'Mujhe kitaabein padhna pasand hai.', correct: true },
+                    { text: 'I am twenty minutes late.', meaning: 'Mujhe bees minute der ho gayi.', correct: false },
+                    { text: 'The station is on the left.', meaning: 'Station baayen taraf hai.', correct: false }
+                ]
+            }
+        ];
+
+        const listeningItems = [
+            {
+                tag: 'AT THE COFFEE SHOP',
+                audio: 'I would like a cup of tea, please.',
+                question: 'Speaker ko kya chahiye?',
+                options: [
+                    { text: 'A cup of tea', correct: true },
+                    { text: 'A glass of water', correct: false },
+                    { text: 'A cup of coffee', correct: false }
+                ]
+            },
+            {
+                tag: 'ASKING FOR HELP',
+                audio: 'Can you help me find the bus station?',
+                question: 'Speaker kya poochh raha hai?',
+                options: [
+                    { text: 'Bus station dhoondhne mein madad', correct: true },
+                    { text: 'Time kya hua hai', correct: false },
+                    { text: 'Train ka ticket kitne ka hai', correct: false }
+                ]
+            },
+            {
+                tag: 'DAILY ROUTINE',
+                audio: 'I usually wake up at seven o clock.',
+                question: 'Speaker aam taur par kab uthta hai?',
+                options: [
+                    { text: '7:00 AM', correct: true },
+                    { text: '9:00 AM', correct: false },
+                    { text: '5:00 AM', correct: false }
+                ]
+            }
+        ];
+
+        const learningUnits = [
+            { id: 'unit-vocab', title: 'Unit 1: Everyday Words', icon: '📚', nav: 'vocabulary', desc: 'Daily 6 Words & 42 Word Bank', offset: '0px' },
+            { id: 'grammar-quiz', title: 'Unit 2: Easy Grammar', icon: '🧩', nav: 'grammar', desc: '"I am" + Word Builder', offset: '-48px' },
+            { id: 'reading-quiz', title: 'Unit 3: Reading Story', icon: '📖', nav: 'reading', desc: 'A New Morning (Riya)', offset: '48px' },
+            { id: 'listening-quiz', title: 'Unit 4: Listening Challenge', icon: '🎧', nav: 'listening', desc: 'Audio comprehension', offset: '-40px' },
+            { id: 'speaking-practice', title: 'Unit 5: Speaking Mic', icon: '🎙️', nav: 'speaking', desc: 'Bolkar practice karein', offset: '40px' },
+            { id: 'conversation-0', title: 'Unit 6: Chat with Alex', icon: '💬', nav: 'conversation', desc: 'Real-life dialogue', offset: '-24px' },
+            { id: 'revision-unit', title: 'Unit 7: Smart Revision', icon: '🔁', nav: 'revision', desc: 'Flashcards & Hearts Quiz', offset: '0px' }
+        ];
+
+        // ============================================================
+        // 2. CLIENT-SIDE DATABASE (localStorage)
+        // ============================================================
+        const STORAGE_KEY = 'speakx-english-db-v1';
+        const WORDS_PER_DAY = 6;
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        const defaultState = {
+            xp: 0,
+            dailyXp: 0,
+            dailyXpGoal: 50,
+            gems: 50,
+            hearts: 5,
+            streak: 0,
+            lastActiveDate: '',
+            dailyStartDate: getTodayKey(),
+            learnedWords: [],      // saved to revision
+            completedWords: [],    // practiced
+            completed: [],         // unit/lesson IDs
+            completedBooks: [],    // completed book/chapter IDs
+            activityDates: [],
+            revisionSeen: [],
+            customBooks: [],       // user pasted books/novels
+            savedDictWords: {},    // custom meanings saved from reader
+            soundOn: true
+        };
+
+        let db = loadDB();
+        let vocabMode = 'daily';
+        let activeConv = 0;
+        let activeListening = 0;
+        let showTrans = true;
+        let activeBookId = 'smart-traveller';
+        let showBookTrans = true;
+        let builderWords = ['learning', 'am', 'English.', 'I'];
+        let builderSelected = [];
+        let toastTimer = null;
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return { ...defaultState, dailyStartDate: getTodayKey() };
+                const parsed = JSON.parse(raw);
+                const state = { ...defaultState, ...parsed };
+                // Reset daily XP if new day
+                if (state.lastActiveDate !== getTodayKey()) {
+                    state.dailyXp = 0;
+                }
+                return state;
+            } catch (e) {
+                return { ...defaultState, dailyStartDate: getTodayKey() };
+            }
+        }
+
+        function saveDB() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (e) {
+                showToast('Storage full ya disabled hai.');
+            }
+            updateHeaderStats();
+        }
+
+        function addXP(amount, label = '') {
+            const today = getTodayKey();
+            // Streak logic
+            if (db.lastActiveDate !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+                db.streak = (db.lastActiveDate === yKey) ? db.streak + 1 : 1;
+                db.lastActiveDate = today;
+                db.dailyXp = 0;
+            }
+            if (!db.activityDates.includes(today)) db.activityDates.push(today);
+            db.xp += amount;
+            db.dailyXp += amount;
+            db.gems += Math.max(2, Math.floor(amount / 5));
+            saveDB();
+            playSound('success');
+            showToast(`+${amount} XP ${label ? '· ' + label : 'earned!'}`);
+        }
+
+        function loseHeart() {
+            playSound('error');
+            if (db.hearts > 0) {
+                db.hearts -= 1;
+                saveDB();
+            }
+            if (db.hearts === 0) {
+                openHeartRefillModal();
+            }
+        }
+
+        function markLessonComplete(id, xpReward = 15) {
+            if (!db.completed.includes(id)) {
+                db.completed.push(id);
+                addXP(xpReward, 'Lesson Complete!');
+            } else {
+                addXP(5, 'Great Practice!');
+            }
+            renderLearningPath();
+        }
+
+        // ============================================================
+        // 3. WEB AUDIO API SOUND EFFECTS (No external audio files)
+        // ============================================================
+        function playSound(type) {
+            if (!db.soundOn) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                const now = ctx.currentTime;
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.setValueAtTime(140, now + 0.1);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            db.soundOn = !db.soundOn;
+            saveDB();
+            document.getElementById('sound-state').textContent = db.soundOn ? 'ON' : 'OFF';
+            showToast(db.soundOn ? 'Sound ON 🔊' : 'Sound Muted 🔇');
+        }
+
+        // Text-to-Speech
+        function speak(text, rate = 0.88) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Is browser mein audio playback supported nahi hai.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = rate;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        // ============================================================
+        // 4. NAVIGATION & HEADER UI
+        // ============================================================
+        function navigate(section) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(`view-${section}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const isActive = b.dataset.nav === section;
+                b.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-left transition-all ${b.dataset.nav === 'revision' ? 'justify-between' : ''} ${
+                    isActive ? 'bg-brand-50 text-brand-700 border-2 border-brand-500/40' : 'text-slate-600 hover:bg-slate-100 border-2 border-transparent'
+                }`;
+            });
+            document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+                const isActive = b.dataset.nav === section;
+                b.className = `mobile-nav-btn flex flex-col items-center px-2.5 py-1 rounded-xl text-[10px] font-bold min-w-[54px] ${
+                    isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-500'
+                }`;
+            });
+
+            if (section === 'learn') renderLearningPath();
+            if (section === 'vocabulary') renderVocabulary();
+            if (section === 'books') renderBooksSection();
+            if (section === 'revision') renderRevision();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('stat-streak').textContent = db.streak;
+            document.getElementById('stat-gems').textContent = db.gems;
+            document.getElementById('stat-hearts').textContent = db.hearts;
+            document.getElementById('stat-xp').textContent = db.xp;
+            document.getElementById('daily-xp-text').textContent = db.dailyXp;
+            document.getElementById('daily-xp-goal').textContent = db.dailyXpGoal;
+            document.getElementById('sidebar-rev-count').textContent = db.learnedWords.length;
+            const pct = Math.min(100, Math.round((db.dailyXp / db.dailyXpGoal) * 100));
+            document.getElementById('daily-xp-bar').style.width = `${pct}%`;
+            document.getElementById('sound-state').textContent = db.soundOn ? 'ON' : 'OFF';
+
+            // 30-Day Mastery Challenge Tracker
+            const dayBadge = document.getElementById('challenge-day-badge');
+            const chBar = document.getElementById('challenge-progress-bar');
+            if (dayBadge && chBar) {
+                const startMs = Date.parse(`${db.dailyStartDate}T00:00:00Z`);
+                const nowMs = Date.parse(`${getTodayKey()}T00:00:00Z`);
+                const dayNum = Math.min(30, Math.max(1, Math.floor((nowMs - startMs) / 86400000) + 1));
+                dayBadge.textContent = `Day ${dayNum} / 30`;
+                chBar.style.width = `${Math.round((dayNum / 30) * 100)}%`;
+            }
+        }
+
+        function toggleBookTranslation() {
+            showBookTrans = !showBookTrans;
+            const btn = document.getElementById('reader-toggle-trans');
+            if (btn) btn.textContent = showBookTrans ? 'Hide Hinglish' : 'Show Hinglish';
+            document.querySelectorAll('.book-trans').forEach(el => {
+                el.classList.toggle('hidden', !showBookTrans);
+            });
+        }
+
+        const starterBooks = [
+            {
+                id: 'smart-traveller',
+                title: 'The Smart Traveller',
+                badge: 'Starter Story',
+                paragraphs: [
+                    { en: 'Arjun loved traveling to new cities. Whenever he arrived at a new place, he always asked local people for advice.', hi: 'Arjun ko naye shahron mein ghoomna pasand tha. Jab bhi woh kisi nayi jagah pahunchta, woh hamesha wahan ke logon se salaah poochhta tha.' },
+                    { en: 'One morning, he missed his bus to the station. Instead of worrying, he smiled and politely asked a shopkeeper for directions.', hi: 'Ek subah uski station jaane wali bus chhoot gayi. Chinta karne ke bajay woh muskuraya aur vinamrata se ek dukaandar se raasta poochha.' },
+                    { en: 'He realized that staying calm and speaking politely always helps you find a solution.', hi: 'Use ehsaas hua ki shaant rehna aur pyar se bolna hamesha samaadhan dhoondhne mein madad karta hai.' }
+                ]
+            },
+            {
+                id: 'lost-key',
+                title: 'The Lost Key',
+                badge: 'Short Story',
+                paragraphs: [
+                    { en: 'Meera could not find her house key after returning from work. She checked her bag and pockets carefully.', hi: 'Kaam se lautne ke baad Meera ko apne ghar ki chaabi nahi mil rahi thi. Usne apna bag aur jeb dhyaan se check ki.' },
+                    { en: 'Her neighbor offered her a cup of tea while she tried to remember where she left it.', hi: 'Uski padosan ne use ek cup chai pesh ki jab woh yaad karne ki koshish kar rahi thi ki chaabi kahan chhoot gayi.' },
+                    { en: 'Suddenly, she smiled. The key was inside her jacket pocket the whole time!', hi: 'Achanak woh muskuraayi. Chaabi poore samay uski jacket ki jeb mein hi thi!' }
+                ]
+            },
+            {
+                id: 'new-beginning',
+                title: 'A New Beginning',
+                badge: 'Motivation',
+                paragraphs: [
+                    { en: 'Learning a new language feels difficult at first, especially when you are afraid of making mistakes.', hi: 'Nayi bhasha seekhna shuruat mein mushkil lagta hai, khaaskar jab aapko galtiyan karne ka darr ho.' },
+                    { en: 'Every small step counts. Reading just one paragraph daily builds strong confidence over time.', hi: 'Har chhota kadam mayne rakhta hai. Roz sirf ek paragraph padhne se samay ke saath mazboot aatmavishwas banta hai.' }
+                ]
+            },
+            {
+                id: 'honest-shopkeeper',
+                title: 'The Honest Shopkeeper',
+                badge: 'Life Lesson',
+                paragraphs: [
+                    { en: 'Ramesh ran a small grocery shop in Jaipur. Everyone in the neighborhood trusted him because he was always honest.', hi: 'Ramesh Jaipur mein ek chhoti kirana dukaan chalata tha. Mohalle mein har koi us par bharosa karta tha kyunki woh hamesha imaandar tha.' },
+                    { en: 'One day, a customer forgot his wallet on the counter. Ramesh kept it safely and returned it the next morning.', hi: 'Ek din ek grahak apna batua counter par bhool gaya. Ramesh ne use surakshit rakha aur agli subah lauta diya.' }
+                ]
+            },
+            {
+                id: 'rainy-evening',
+                title: 'A Rainy Evening',
+                badge: 'Daily Life',
+                paragraphs: [
+                    { en: 'The sky turned dark and a cool breeze started blowing. Soon, gentle rain tapped on the window.', hi: 'Aasmaan kaala ho gaya aur thandi hawa chalne lagi. Jaldi hi halki baarish khidki par dastak dene lagi.' },
+                    { en: 'It was the perfect evening to enjoy hot tea, listen to soft music, and read a good book.', hi: 'Yeh garam chai ka maza lene, halka music sunne aur ek achhi kitaab padhne ke liye bilkul sahi shaam thi.' }
+                ]
+            },
+            {
+                id: 'morning-train',
+                title: 'The Morning Train',
+                badge: 'Journey',
+                paragraphs: [
+                    { en: 'The morning train was quiet and comfortable. Sunitha sat near the window and watched the green fields pass by.', hi: 'Subah ki train shaant aur aaraamdayak thi. Sunitha khidki ke paas baithkar hare-bhare khet guzarte dekh rahi thi.' },
+                    { en: 'She used the quiet journey to practice ten new English words in her notebook.', hi: 'Usne is shaant safar ka upyog apni notebook mein das naye English shabdon ka abhyas karne ke liye kiya.' }
+                ]
+            },
+            {
+                id: 'small-steps',
+                title: 'Small Steps, Big Dreams',
+                badge: 'Inspiration',
+                paragraphs: [
+                    { en: 'Success does not happen overnight. It grows slowly from daily habits and honest effort.', hi: 'Safalta raaton-raat nahi milti. Yeh rozana ki aadaton aur imaandar koshish se dheere-dheere badhti hai.' },
+                    { en: 'If you practice for just fifteen minutes every day, in thirty days you will see a wonderful change.', hi: 'Agar aap roz sirf pandrah minute practice karein, toh tees din mein aapko ek shandaar badlaav dikhega.' }
+                ]
+            }
+        ];
+
+        const miniDictionary = {
+            loved: 'pasand kiya',
+            traveling: 'safar karna',
+            cities: 'shahar',
+            whenever: 'jab bhi',
+            arrived: 'pahuncha',
+            local: 'sthaaniya / wahan ke',
+            missed: 'chhoot gaya',
+            station: 'station',
+            directions: 'raasta / disha',
+            shopkeeper: 'dukaandar',
+            realized: 'ehsaas hua',
+            pocket: 'jeb',
+            neighbor: 'padosi',
+            suddenly: 'achanak',
+            afraid: 'dara hua',
+            grocery: 'kirana',
+            wallet: 'batua',
+            customer: 'grahak',
+            breeze: 'thandi hawa',
+            window: 'khidki',
+            fields: 'khet',
+            overnight: 'raaton-raat'
+        };
+
+        function getAllBooks() {
+            return [...starterBooks, ...(db.customBooks || [])];
+        }
+
+        function getStoryOfTheDayIndex() {
+            const startMs = Date.parse(`${db.dailyStartDate}T00:00:00Z`);
+            const nowMs = Date.parse(`${getTodayKey()}T00:00:00Z`);
+            const dayIdx = Math.max(0, Math.floor((nowMs - startMs) / 86400000));
+            return dayIdx % starterBooks.length;
+        }
+
+        function openStoryOfTheDay() {
+            const sotdBook = starterBooks[getStoryOfTheDayIndex()];
+            activeBookId = sotdBook.id;
+            setBooksTab('library');
+            renderBooksSection();
+            document.getElementById('book-reader-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function selectBook(id) {
+            activeBookId = id;
+            renderBooksSection();
+        }
+
+        function setBooksTab(tab) {
+            const libPanel = document.getElementById('books-library-panel');
+            const customPanel = document.getElementById('books-custom-panel');
+            const libBtn = document.getElementById('books-tab-library');
+            const customBtn = document.getElementById('books-tab-custom');
+            if (!libPanel || !customPanel) return;
+
+            const isLib = tab === 'library';
+            libPanel.classList.toggle('hidden', !isLib);
+            customPanel.classList.toggle('hidden', isLib);
+            libBtn.className = `px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all ${isLib ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+            customBtn.className = `px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all ${!isLib ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+        }
+
+        function markActiveChapterComplete() {
+            db.completedBooks = db.completedBooks || [];
+            if (!db.completedBooks.includes(activeBookId)) {
+                db.completedBooks.push(activeBookId);
+                addXP(20, 'Chapter Complete!');
+                renderBooksSection();
+            } else {
+                showToast('Yeh chapter pehle se complete hai!');
+            }
+        }
+
+        function renderBooksSection() {
+            const books = getAllBooks();
+            const sotdIdx = getStoryOfTheDayIndex();
+            const sotdBook = starterBooks[sotdIdx];
+            db.completedBooks = db.completedBooks || [];
+
+            // Update Story of the Day Banner
+            document.getElementById('sotd-title').textContent = sotdBook.title;
+            const sotdDone = db.completedBooks.includes(sotdBook.id);
+            document.getElementById('sotd-meta').textContent = `Day ${sotdIdx + 1} of ${starterBooks.length} · ${sotdDone ? '✓ Completed today!' : 'Read & earn +20 XP'}`;
+
+            if (!books.some(b => b.id === activeBookId)) activeBookId = sotdBook.id;
+            const grid = document.getElementById('books-grid');
+            grid.innerHTML = books.map(b => {
+                const isSel = b.id === activeBookId;
+                const isDone = db.completedBooks.includes(b.id);
+                const isSotd = b.id === sotdBook.id;
+                return `
+                    <button onclick="selectBook('${b.id}')" class="p-4 rounded-2xl text-left border-2 transition-all relative ${
+                        isSel ? 'bg-brand-50 border-brand-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'
+                    }">
+                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider ${isSel ? 'text-brand-700' : 'text-slate-400'}">${isSotd ? '🌟 Today · ' : ''}${b.badge || 'Custom Book'}</span>
+                            ${isDone ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-brand-700 text-[9px] font-extrabold">✓ Done</span>' : ''}
+                        </div>
+                        <p class="font-display font-black text-base text-slate-900 mt-0.5">${b.title}</p>
+                        <p class="text-[11px] text-slate-500 mt-1">${b.paragraphs.length} paragraphs</p>
+                    </button>
+                `;
+            }).join('');
+
+            const active = books.find(b => b.id === activeBookId);
+            const isActiveDone = db.completedBooks.includes(active.id);
+            document.getElementById('reader-book-badge').textContent = active.badge || 'Custom Book';
+            document.getElementById('reader-book-title').textContent = active.title;
+            document.getElementById('reader-complete-badge').classList.toggle('hidden', !isActiveDone);
+            document.getElementById('reader-toggle-trans').textContent = showBookTrans ? 'Hide Hinglish' : 'Show Hinglish';
+
+            const completeBtn = document.getElementById('mark-chapter-complete-btn');
+            if (isActiveDone) {
+                completeBtn.textContent = '✓ Chapter Completed';
+                completeBtn.className = 'px-5 py-2.5 rounded-2xl text-sm font-display font-extrabold shrink-0 bg-emerald-100 text-brand-700 border-2 border-brand-500/30 cursor-default';
+            } else {
+                completeBtn.textContent = '✓ Mark Chapter Complete (+20 XP)';
+                completeBtn.className = 'btn-3d btn-3d-green px-5 py-2.5 rounded-2xl text-sm font-display font-extrabold shrink-0';
+            }
+
+            const paraBox = document.getElementById('reader-paragraphs');
+            paraBox.innerHTML = active.paragraphs.map(p => {
+                const clickableWords = p.en.split(/(\s+)/).map(token => {
+                    if (/^\s+$/.test(token)) return token;
+                    const clean = token.replace(/[^a-zA-Z'-]/g, '');
+                    if (!clean) return token;
+                    return `<span onclick="openWordModal('${clean.replace(/'/g, "\\'")}')" class="cursor-pointer rounded px-0.5 hover:bg-amber-200/80 hover:text-slate-900 transition-colors">${token}</span>`;
+                }).join('');
+                return `
+                    <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100">
+                        <p class="text-base sm:text-lg font-semibold text-slate-900 leading-8">${clickableWords}</p>
+                        ${p.hi ? `<p class="book-trans text-xs sm:text-sm text-slate-500 mt-2 pt-2 border-t border-slate-200/70 ${showBookTrans ? '' : 'hidden'}">${p.hi}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function readBookAloud(rate = 0.95) {
+            const active = getAllBooks().find(b => b.id === activeBookId);
+            if (!active) return;
+            const fullText = active.paragraphs.map(p => p.en).join(' ');
+            speak(fullText, rate);
+        }
+
+        function stopBookAudio() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        function lookupWordMeaning(word) {
+            const lower = word.toLowerCase();
+            const vocabMatch = vocabulary.find(v => v.id === lower || v.word.toLowerCase() === lower);
+            if (vocabMatch) return { meaning: vocabMatch.meaning, note: `Pronunciation: ${vocabMatch.pronunciation}` };
+            if (miniDictionary[lower]) return { meaning: miniDictionary[lower], note: 'Built-in SpeakX Dictionary' };
+            if (db.savedDictWords && db.savedDictWords[lower]) return { meaning: db.savedDictWords[lower], note: 'Saved in your personal library' };
+            return { meaning: 'Custom word — pronunciation sun kar context se samjhein.', note: 'Aap ise Revision list mein save kar sakte hain.' };
+        }
+
+        function openWordModal(word) {
+            const info = lookupWordMeaning(word);
+            document.getElementById('wm-word').textContent = word;
+            document.getElementById('wm-meaning').textContent = info.meaning;
+            document.getElementById('wm-note').textContent = info.note;
+            document.getElementById('wm-speak-btn').onclick = () => speak(word);
+            document.getElementById('wm-save-btn').onclick = () => saveWordFromReader(word, info.meaning);
+
+            const m = document.getElementById('word-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeWordModal() {
+            const m = document.getElementById('word-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function saveWordFromReader(word, meaning) {
+            const id = word.toLowerCase();
+            if (!vocabulary.some(v => v.id === id)) {
+                vocabulary.push({ id, word, pronunciation: '', meaning: meaning.startsWith('Custom word') ? 'Saved from book' : meaning, example: `Read in "${getAllBooks().find(b => b.id === activeBookId)?.title || 'Book'}"` });
+                db.savedDictWords = db.savedDictWords || {};
+                db.savedDictWords[id] = meaning;
+            }
+            if (!db.learnedWords.includes(id)) {
+                db.learnedWords.push(id);
+                addXP(10, `Saved "${word}"!`);
+            } else {
+                showToast(`"${word}" pehle se saved hai.`);
+            }
+            saveDB();
+            closeWordModal();
+        }
+
+        function saveCustomBook() {
+            const title = document.getElementById('custom-book-title').value.trim();
+            const text = document.getElementById('custom-book-text').value.trim();
+            const hinglish = document.getElementById('custom-book-hinglish').value.trim();
+            if (!title || !text) {
+                showToast('Title aur English text dono daalein!');
+                return;
+            }
+            const paras = text.split(/\n+/).map(line => line.trim()).filter(Boolean).map((en, idx) => ({
+                en,
+                hi: idx === 0 ? hinglish : ''
+            }));
+            const newBook = {
+                id: 'custom-' + Date.now(),
+                title,
+                badge: 'My Custom Book',
+                paragraphs: paras
+            };
+            db.customBooks = db.customBooks || [];
+            db.customBooks.push(newBook);
+            activeBookId = newBook.id;
+            saveDB();
+            addXP(15, 'Custom Book Added!');
+
+            document.getElementById('custom-book-title').value = '';
+            document.getElementById('custom-book-text').value = '';
+            document.getElementById('custom-book-hinglish').value = '';
+            setBooksTab('library');
+            renderBooksSection();
+        }
+
+        // ============================================================
+        // 9. LISTENING
+        // ============================================================
+        function renderListening() {
+            const item = listeningItems[activeListening];
+            document.getElementById('listening-tag').textContent = item.tag;
+            document.getElementById('listening-counter').textContent = `${activeListening + 1} / ${listeningItems.length}`;
+            document.getElementById('listening-question').textContent = item.question;
+            document.getElementById('listening-feedback').textContent = '';
+            document.getElementById('listening-next-btn').classList.add('hidden');
+            document.getElementById('listening-options').innerHTML = item.options.map(o =>
+                `<button onclick="checkListening(this, ${o.correct})" class="btn-3d btn-3d-white w-full p-3.5 rounded-2xl text-left text-sm font-bold">${o.text}</button>`
+            ).join('');
+        }
+
+        function playCurrentListening(rate = 0.88) {
+            speak(listeningItems[activeListening].audio, rate);
+        }
+
+        function checkListening(btn, ok) {
+            const fb = document.getElementById('listening-feedback');
+            if (ok) {
+                btn.className = 'w-full p-3.5 rounded-2xl text-left text-sm font-extrabold bg-emerald-100 border-2 border-brand-500 text-brand-dark';
+                fb.textContent = 'Sahi suna! Bahut badhiya!';
+                fb.className = 'text-sm font-bold mt-3 text-brand-700';
+                markLessonComplete('listening-quiz', 15);
+            } else {
+                btn.className = 'w-full p-3.5 rounded-2xl text-left text-sm font-extrabold bg-rose-100 border-2 border-rose-400 text-rose-800';
+                fb.textContent = 'Dobara sunne ke liye Slow Speed try karein.';
+                fb.className = 'text-sm font-bold mt-3 text-rose-600';
+                loseHeart();
+            }
+            document.getElementById('listening-next-btn').classList.remove('hidden');
+        }
+
+        function nextListening() {
+            activeListening = (activeListening + 1) % listeningItems.length;
+            renderListening();
+        }
+
+        // ============================================================
+        // 10. SPEAKING (WEB SPEECH API)
+        // ============================================================
+        function updateSpeakingPrompt() {
+            const sel = document.getElementById('speaking-select');
+            const label = sel.options[sel.selectedIndex].text;
+            document.getElementById('speaking-prompt-text').textContent = `“${label}”`;
+        }
+
+        function listenSpeakingPrompt() {
+            speak(document.getElementById('speaking-select').value);
+        }
+
+        function startSpeaking() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const status = document.getElementById('speech-status');
+            const result = document.getElementById('speech-result');
+            const btn = document.getElementById('mic-btn');
+            if (!SpeechRecognition) {
+                status.textContent = 'Mic speech recognition is browser mein supported nahi hai. “Pehle Sunein” dabakar saath mein boliye.';
+                status.className = 'text-sm font-bold mt-3 text-amber-700';
+                return;
+            }
+            const rec = new SpeechRecognition();
+            rec.lang = 'en-US';
+            rec.interimResults = false;
+            rec.onstart = () => {
+                btn.disabled = true;
+                btn.textContent = '🔴 Sun raha hoon...';
+                status.textContent = 'Ab sentence boliye!';
+                status.className = 'text-sm font-bold mt-3 text-brand-700';
+            };
+            rec.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                result.textContent = text;
+                status.textContent = 'Shabash! Awaaz se practice complete hui.';
+                status.className = 'text-sm font-bold mt-3 text-brand-700';
+                markLessonComplete('speaking-practice', 20);
+            };
+            rec.onerror = (e) => {
+                status.textContent = e.error === 'not-allowed' ? 'Mic permission allow karein.' : 'Voice capture nahi ho paaya. Dobara try karein.';
+                status.className = 'text-sm font-bold mt-3 text-rose-600';
+            };
+            rec.onend = () => {
+                btn.disabled = false;
+                btn.textContent = '🎙️ Mic se Bolkar Practice Karein';
+            };
+            try { rec.start(); } catch (err) {}
+        }
+
+        // ============================================================
+        // 11. REAL CONVERSATION (CHAT WITH ALEX)
+        // ============================================================
+        function renderConversation() {
+            const item = conversations[activeConv];
+            document.getElementById('conv-progress').textContent = `${activeConv + 1} / ${conversations.length}`;
+            document.getElementById('conv-prompt').textContent = item.prompt;
+            document.getElementById('conv-translation').textContent = item.translation;
+            document.getElementById('conv-feedback').textContent = '';
+            document.getElementById('conv-next-btn').classList.add('hidden');
+            document.getElementById('conv-options').innerHTML = item.options.map((o, i) => `
+                <button onclick="checkConv(this, ${o.correct}, '${item.options.find(x => x.correct).text.replace(/'/g, "\\'")}')" class="btn-3d btn-3d-white w-full p-3.5 rounded-2xl text-left">
+                    <p class="text-sm font-bold text-slate-900">${o.text}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">${o.meaning}</p>
+                </button>
+            `).join('');
+        }
+
+        function speakCurrentConv() {
+            speak(conversations[activeConv].audio);
+        }
+
+        function checkConv(btn, ok, rightAns) {
+            const fb = document.getElementById('conv-feedback');
+            if (ok) {
+                btn.className = 'w-full p-3.5 rounded-2xl text-left bg-emerald-100 border-2 border-brand-500';
+                fb.textContent = 'Bahut badhiya! Yeh natural jawab hai.';
+                fb.className = 'text-sm font-bold mt-3 text-brand-700';
+                markLessonComplete(`conversation-${activeConv}`, 15);
+            } else {
+                btn.className = 'w-full p-3.5 rounded-2xl text-left bg-rose-100 border-2 border-rose-400';
+                fb.textContent = `Aap keh sakte hain: “${rightAns}”`;
+                fb.className = 'text-sm font-bold mt-3 text-rose-600';
+                loseHeart();
+            }
+            document.getElementById('conv-next-btn').classList.remove('hidden');
+        }
+
+        function nextConversation() {
+            activeConv = (activeConv + 1) % conversations.length;
+            renderConversation();
+        }
+
+        // ============================================================
+        // 12. SMART REVISION & HEART REFILL QUIZ
+        // ============================================================
+        function renderRevision() {
+            const box = document.getElementById('revision-content');
+            const words = vocabulary.filter(v => db.learnedWords.includes(v.id));
+            if (!words.length) {
+                box.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 border-2 border-dashed border-slate-300 text-center">
+                        <div class="text-4xl mb-2">🔁</div>
+                        <h3 class="font-display font-black text-xl text-slate-900 mb-1">Abhi koi saved word nahi hai</h3>
+                        <p class="text-sm text-slate-500 mb-5">Vocabulary section mein jaakar useful words par “+ Save” dabayein.</p>
+                        <button onclick="navigate('vocabulary')" class="btn-3d btn-3d-green px-5 py-2.5 rounded-2xl text-sm font-display font-extrabold">Words Dekhein →</button>
+                    </div>`;
+                return;
+            }
+            box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${words.map(item => {
+                const seen = db.revisionSeen.includes(item.id);
+                return `
+                    <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-display font-black text-lg text-slate-900">${item.word}</p>
+                            ${seen
+                                ? `<p class="text-sm font-bold text-brand-700">${item.meaning}</p><p class="text-xs text-slate-500 italic">${item.example}</p>`
+                                : `<p class="text-xs text-slate-400">Meaning yaad karke tap karein...</p>`
+                            }
+                        </div>
+                        <div class="flex gap-1.5 shrink-0">
+                            ${seen
+                                ? `<button onclick="speak('${item.word}. ${item.example.replace(/'/g, "\\'")}')" class="btn-3d btn-3d-white w-9 h-9 rounded-xl">🔊</button>`
+                                : `<button onclick="revealRevision('${item.id}')" class="btn-3d btn-3d-emerald px-3 py-1.5 rounded-xl text-xs font-extrabold">Show</button>`
+                            }
+                        </div>
+                    </div>`;
+            }).join('')}</div>`;
+        }
+
+        function revealRevision(id) {
+            if (!db.revisionSeen.includes(id)) db.revisionSeen.push(id);
+            saveDB();
+            renderRevision();
+        }
+
+        function hideAllRevision() {
+            db.revisionSeen = [];
+            saveDB();
+            renderRevision();
+            showToast('Saare revision answers chhupa diye gaye.');
+        }
+
+        function startHeartQuiz() {
+            navigate('revision');
+            const box = document.getElementById('revision-content');
+            const pick = vocabulary[Math.floor(Math.random() * vocabulary.length)];
+            const wrong1 = vocabulary[(vocabulary.indexOf(pick) + 5) % vocabulary.length];
+            const wrong2 = vocabulary[(vocabulary.indexOf(pick) + 11) % vocabulary.length];
+            const opts = [pick, wrong1, wrong2].sort(() => Math.random() - 0.5);
+
+            box.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 border-2 border-amber-300 shadow-sm max-w-lg mx-auto">
+                    <span class="inline-block px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold mb-3">❤️ HEART REFILL CHALLENGE</span>
+                    <p class="text-sm text-slate-500">Iska sahi Hindi/Hinglish meaning kya hai?</p>
+                    <h3 class="font-display font-black text-3xl text-slate-900 my-2">${pick.word}</h3>
+                    <div class="grid gap-2.5 mt-4">
+                        ${opts.map(o => `<button onclick="answerHeartQuiz(${o.id === pick.id})" class="btn-3d btn-3d-white p-3.5 rounded-2xl text-left text-sm font-bold">${o.meaning}</button>`).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function answerHeartQuiz(ok) {
+            if (ok) {
+                if (db.hearts < 5) db.hearts += 1;
+                addXP(10, '+1 Heart Earned! ❤️');
+                renderRevision();
+            } else {
+                playSound('error');
+                showToast('Galat jawab! Dobara try karein.');
+                startHeartQuiz();
+            }
+        }
+
+        // ============================================================
+        // 13. MODALS & BACKUP (JSON EXPORT / IMPORT)
+        // ============================================================
+        function openBackupModal() {
+            document.getElementById('bk-xp').textContent = db.xp;
+            document.getElementById('bk-words').textContent = db.learnedWords.length;
+            document.getElementById('bk-lessons').textContent = db.completed.length;
+            const m = document.getElementById('backup-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeBackupModal() {
+            const m = document.getElementById('backup-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `speakx-backup-${getTodayKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON download ho gaya! 💾');
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (typeof data !== 'object' || !data) throw new Error('Invalid');
+                    db = { ...defaultState, ...data };
+                    saveDB();
+                    renderLearningPath();
+                    renderVocabulary();
+                    renderRevision();
+                    closeBackupModal();
+                    showToast('Backup restore ho gaya! ✅');
+                } catch (err) {
+                    showToast('Invalid JSON file. Sahi backup file chunein.');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function openResetConfirm() {
+            closeBackupModal();
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeResetConfirm() {
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function confirmResetProgress() {
+            db = { ...defaultState, dailyStartDate: getTodayKey() };
+            saveDB();
+            renderLearningPath();
+            renderVocabulary();
+            renderRevision();
+            closeResetConfirm();
+            showToast('Progress reset ho gaya.');
+        }
+
+        function openHeartRefillModal() {
+            document.getElementById('hm-count').textContent = db.hearts;
+            const m = document.getElementById('heart-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeHeartModal() {
+            const m = document.getElementById('heart-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function refillHeartsWithGems() {
+            if (db.hearts >= 5) { showToast('Hearts pehle se full hain!'); return; }
+            if (db.gems < 20) { showToast('20 Gems chahiye. Practice Quiz khel kar free heart lein!'); return; }
+            db.gems -= 20;
+            db.hearts = 5;
+            saveDB();
+            closeHeartModal();
+            showToast('Hearts full refill ho gaye! ❤️');
+        }
+
+        // Bind navigation clicks
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+            btn.addEventListener('click', () => navigate(btn.dataset.nav));
+        });
+
+        // ============================================================
+        // 5. LEARN PATH, VOCABULARY, GRAMMAR & READING HELPERS
+        // ============================================================
+        function renderLearningPath() {
+            // Safe placeholder if #learning-path container is not present in the current layout
+            const container = document.getElementById('learning-path');
+            if (!container) return;
+            container.innerHTML = learningUnits.map(u => {
+                const done = db.completed.includes(u.id);
+                return `
+                    <button onclick="navigate('${u.nav}')" class="path-node btn-3d ${done ? 'btn-3d-emerald' : 'btn-3d-white'} p-4 rounded-2xl text-left flex items-center gap-3 w-full">
+                        <span class="text-2xl">${u.icon}</span>
+                        <div class="flex-1">
+                            <p class="font-display font-black text-sm">${u.title}</p>
+                            <p class="text-[11px] opacity-80">${u.desc}</p>
+                        </div>
+                        <span class="text-xs font-extrabold">${done ? '✓' : '→'}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setVocabMode(mode) {
+            vocabMode = mode;
+            const dBtn = document.getElementById('vocab-tab-daily');
+            const aBtn = document.getElementById('vocab-tab-all');
+            if (dBtn && aBtn) {
+                dBtn.className = `px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all ${mode === 'daily' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+                aBtn.className = `px-4 py-1.5 rounded-xl text-xs font-extrabold transition-all ${mode === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+            }
+            renderVocabulary();
+        }
+
+        function renderVocabulary() {
+            const container = document.getElementById('vocabulary-list');
+            if (!container) return;
+            const startMs = Date.parse(`${db.dailyStartDate}T00:00:00Z`);
+            const nowMs = Date.parse(`${getTodayKey()}T00:00:00Z`);
+            const dayIdx = Math.max(0, Math.floor((nowMs - startMs) / 86400000));
+            const list = vocabMode === 'daily'
+                ? vocabulary.slice(dayIdx * WORDS_PER_DAY, (dayIdx + 1) * WORDS_PER_DAY)
+                : vocabulary;
+
+            container.innerHTML = list.map(item => {
+                const saved = db.learnedWords.includes(item.id);
+                const practiced = db.completedWords.includes(item.id);
+                return `
+                    <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-black text-lg text-slate-900">${item.word}</span>
+                                <span class="text-xs text-slate-400">${item.pronunciation || ''}</span>
+                            </div>
+                            <p class="text-sm font-bold text-brand-700">${item.meaning}</p>
+                            <p class="text-xs text-slate-500 italic mt-0.5">${item.example}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button onclick="speak('${item.word}. ${item.example.replace(/'/g, "\\'")}')" class="btn-3d btn-3d-white px-3 py-1.5 rounded-xl text-xs font-bold">🔊 Listen</button>
+                            <button onclick="toggleSaveVocab('${item.id}')" class="btn-3d ${saved ? 'btn-3d-emerald' : 'btn-3d-white'} px-3 py-1.5 rounded-xl text-xs font-bold">${saved ? '✓ Saved' : '+ Save'}</button>
+                            <button onclick="practiceVocab('${item.id}')" class="btn-3d ${practiced ? 'btn-3d-emerald' : 'btn-3d-green'} px-3 py-1.5 rounded-xl text-xs font-bold" ${practiced ? 'disabled' : ''}>${practiced ? '✓ Done' : 'Practice (+10 XP)'}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSaveVocab(id) {
+            if (db.learnedWords.includes(id)) {
+                db.learnedWords = db.learnedWords.filter(w => w !== id);
+            } else {
+                db.learnedWords.push(id);
+                showToast('Saved to Revision!');
+            }
+            saveDB();
+            renderVocabulary();
+        }
+
+        function practiceVocab(id) {
+            if (!db.completedWords.includes(id)) {
+                db.completedWords.push(id);
+                addXP(10, 'Word Practiced!');
+            }
+            renderVocabulary();
+        }
+
+        function initGrammar() {
+            const mcqBox = document.getElementById('grammar-mcq-options');
+            if (mcqBox) {
+                const options = [
+                    { text: 'I am happy.', correct: true },
+                    { text: 'I happy am.', correct: false },
+                    { text: 'I is happy.', correct: false }
+                ];
+                mcqBox.innerHTML = options.map(o =>
+                    `<button onclick="checkGrammarMCQ(this, ${o.correct})" class="btn-3d btn-3d-white w-full p-3.5 rounded-2xl text-left text-sm font-bold">${o.text}</button>`
+                ).join('');
+            }
+            renderSentenceBuilder();
+        }
+
+        function checkGrammarMCQ(btn, ok) {
+            const fb = document.getElementById('grammar-mcq-feedback');
+            if (ok) {
+                btn.className = 'w-full p-3.5 rounded-2xl text-left text-sm font-extrabold bg-emerald-100 border-2 border-brand-500 text-brand-dark';
+                if (fb) { fb.textContent = 'Bilkul sahi! “I am happy.”'; fb.className = 'text-sm font-bold mt-3 text-brand-700'; }
+                markLessonComplete('grammar-quiz', 15);
+            } else {
+                btn.className = 'w-full p-3.5 rounded-2xl text-left text-sm font-extrabold bg-rose-100 border-2 border-rose-400 text-rose-800';
+                if (fb) { fb.textContent = 'Dobara try karein! Sahi jawab: “I am happy.”'; fb.className = 'text-sm font-bold mt-3 text-rose-600'; }
+                loseHeart();
+            }
+        }
+
+        function renderSentenceBuilder() {
+            const ansBox = document.getElementById('builder-answer');
+            const bankBox = document.getElementById('builder-bank');
+            if (!ansBox || !bankBox) return;
+            ansBox.innerHTML = builderSelected.map((w, idx) =>
+                `<button onclick="removeBuilderWord(${idx})" class="btn-3d btn-3d-emerald px-3.5 py-2 rounded-xl text-sm font-bold">${w}</button>`
+            ).join('');
+            bankBox.innerHTML = builderWords.map((w, idx) =>
+                `<button onclick="addBuilderWord(${idx})" class="btn-3d btn-3d-white px-3.5 py-2 rounded-xl text-sm font-bold">${w}</button>`
+            ).join('');
+        }
+
+        function addBuilderWord(idx) {
+            const [word] = builderWords.splice(idx, 1);
+            if (word) builderSelected.push(word);
+            renderSentenceBuilder();
+        }
+
+        function removeBuilderWord(idx) {
+            const [word] = builderSelected.splice(idx, 1);
+            if (word) builderWords.push(word);
+            renderSentenceBuilder();
+        }
+
+        function resetSentenceBuilder() {
+            builderWords = ['learning', 'am', 'English.', 'I'];
+            builderSelected = [];
+            const fb = document.getElementById('builder-feedback');
+            if (fb) fb.textContent = '';
+            renderSentenceBuilder();
+        }
+
+        function checkSentenceBuilder() {
+            const fb = document.getElementById('builder-feedback');
+            const attempt = builderSelected.join(' ').trim();
+            if (attempt === 'I am learning English.') {
+                if (fb) { fb.textContent = 'Shabash! Sahi sentence: “I am learning English.”'; fb.className = 'text-sm font-bold mt-3 text-brand-700'; }
+                markLessonComplete('grammar-builder', 15);
+            } else {
+                if (fb) { fb.textContent = 'Thoda galat hai. Sahi order try karein: I am learning English.'; fb.className = 'text-sm font-bold mt-3 text-rose-600'; }
+                loseHeart();
+            }
+        }
+
+        function initReading() {
+            const box = document.getElementById('reading-options');
+            if (!box) return;
+            const choices = ['At six o’clock', 'At seven o’clock', 'At nine o’clock'];
+            box.innerHTML = choices.map(c =>
+                `<button onclick="checkReading(this, ${c === 'At seven o’clock'})" class="btn-3d btn-3d-white p-3 rounded-2xl text-sm font-bold">${c}</button>`
+            ).join('');
+        }
+
+        function checkReading(btn, ok) {
+            const fb = document.getElementById('reading-feedback');
+            if (ok) {
+                btn.className = 'p-3 rounded-2xl text-sm font-extrabold bg-emerald-100 border-2 border-brand-500 text-brand-dark';
+                if (fb) { fb.textContent = 'Sahi jawab! Riya saat baje uthti hai.'; fb.className = 'text-sm font-bold mt-3 text-brand-700'; }
+                markLessonComplete('reading-quiz', 15);
+            } else {
+                btn.className = 'p-3 rounded-2xl text-sm font-extrabold bg-rose-100 border-2 border-rose-400 text-rose-800';
+                if (fb) { fb.textContent = 'Kahani mein Riya seven o’clock (saat baje) uthti hai.'; fb.className = 'text-sm font-bold mt-3 text-rose-600'; }
+                loseHeart();
+            }
+        }
+
+        function toggleStoryTranslation() {
+            showTrans = !showTrans;
+            const btn = document.getElementById('toggle-trans-btn');
+            if (btn) btn.textContent = showTrans ? 'Hide Hinglish Meaning' : 'Show Hinglish Meaning';
+            document.querySelectorAll('.story-trans').forEach(el => el.classList.toggle('hidden', !showTrans));
+        }
+
+        // Initial Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            updateHeaderStats();
+            initGrammar();
+            initReading();
+            renderListening();
+            renderConversation();
+            navigate('learn');
+        });
+    </script>
+</body>
+</html>
